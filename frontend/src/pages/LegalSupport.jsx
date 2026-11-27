@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 const TABS = [
-  { id: 'terms', label: 'Terms of Service', icon: 'gavel' },
-  { id: 'privacy', label: 'Privacy Policy', icon: 'shield' },
-  { id: 'support', label: 'Contact Support', icon: 'support_agent' },
-  { id: 'faqs', label: 'FAQs', icon: 'help' }
+  { id: 'terms', num: '01', label: 'Terms of Service' },
+  { id: 'privacy', num: '02', label: 'Privacy Policy' },
+  { id: 'support', num: '03', label: 'Contact Support' },
+  { id: 'faqs', num: '04', label: 'FAQs' }
 ];
 
 const VALID_TABS = new Set(TABS.map((t) => t.id));
@@ -57,12 +57,12 @@ const FAQ_ITEMS = [
   {
     question: 'How do Hybrid and Online Zoom classes work for vocal and instrumental students?',
     answer:
-      'Online and hybrid sessions are streamed with studio-grade audio from our Hyderabad main hall. Students receive notation PDFs prior to class and 90-day access to session audio recordings for daily practice.'
+      'Online and hybrid sessions are streamed with studio-grade audio from our main hall. Students receive notation PDFs prior to class and 90-day access to session audio recordings for daily practice.'
   },
   {
     question: 'Do I need my own Saraswati Veena or Mridangam for workshops?',
     answer:
-      'Online participants should have access to their instrument during interactive sessions. For in-person workshops at the Hyderabad campus, a limited number of practice instruments can be reserved upon request.'
+      'Online participants should have access to their instrument during interactive sessions. For in-person workshops at the campus, a limited number of practice instruments can be reserved upon request.'
   },
   {
     question: 'Are certificates awarded for workshops and Swaralaya competitions?',
@@ -72,7 +72,7 @@ const FAQ_ITEMS = [
   {
     question: 'Can I switch between Vocal and Instrumental tracks after registering?',
     answer:
-      'Yes. Reach out to our academic coordinator via the Contact Support tab or at the Hyderabad office before the term begins, and we will help transition your track.'
+      'Yes. Reach out to our academic coordinator via the Contact Support tab or at the administrative office before the term begins, and we will help transition your track.'
   }
 ];
 
@@ -113,277 +113,293 @@ const LegalSupport = () => {
 
   return (
     <div className="bg-[#FAF6F0] font-body text-cocoa-text min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Page Header */}
-        <div className="mb-8 sm:mb-10">
-          <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8E3B2F] mb-2">
-            Vidyalaya Guidelines &amp; Assistance
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-cocoa-text leading-[1.15]">
-            Legal &amp; <span className="italic font-normal text-[#8E3B2F]">Student Support</span>
-          </h1>
-          <p className="text-sm sm:text-base text-charcoal-text mt-2.5 max-w-2xl">
-            Academy policies, student privacy standards, answers to common questions, and direct assistance from our Hyderabad administrative desk.
-          </p>
-        </div>
-
-        {/* URL-Synced Tab Bar */}
-        <div
-          role="tablist"
-          aria-label="Legal and Support sections"
-          className="flex flex-wrap gap-2 border-b border-[#D6C7B8]/80 pb-4 mb-8"
-        >
-          {TABS.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={isActive}
-                type="button"
-                onClick={() => handleTabChange(tab.id)}
-                className={`cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                  isActive
-                    ? 'bg-[#8E3B2F] text-white shadow-sm'
-                    : 'bg-white/80 text-cocoa-text border border-[#D6C7B8]/80 hover:border-[#8E3B2F]/50 hover:text-[#8E3B2F]'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[17px]">{tab.icon}</span>
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tab Content Card */}
-        <div className="bg-white/95 rounded-2xl border border-[#D6C7B8]/80 p-6 sm:p-10 shadow-[0_18px_45px_-18px_rgba(74,59,56,0.12)]">
-          {activeTab === 'terms' && (
-            <div className="space-y-6">
-              <div className="border-b border-[#E5DDD2] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <h2 className="font-display text-2xl font-bold text-cocoa-text">
-                  Terms of Service
-                </h2>
-                <span className="text-xs text-charcoal-text">Effective: Academic Year 2026</span>
-              </div>
-              <div className="divide-y divide-[#E5DDD2]">
-                {TERMS_SECTIONS.map((section) => (
-                  <section key={section.title} className="py-5 first:pt-1 last:pb-1">
-                    <h3 className="text-sm sm:text-base font-bold text-cocoa-text mb-1.5">
-                      {section.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-charcoal-text leading-relaxed">
-                      {section.body}
-                    </p>
-                  </section>
-                ))}
-              </div>
+      <div className="max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Sticky Sidebar */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-8">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8E3B2F] mb-2.5">
+                Vidyalaya Governance &amp; Care
+              </p>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-cocoa-text tracking-tight leading-[1.12]">
+                Legal &amp; <span className="italic font-normal text-[#8E3B2F]">Student Support</span>
+              </h1>
+              <p className="text-sm text-charcoal-text mt-3 leading-relaxed">
+                Conservatory policies, student privacy standards, answers to common questions, and direct assistance from our administrative desk.
+              </p>
             </div>
-          )}
 
-          {activeTab === 'privacy' && (
-            <div className="space-y-6">
-              <div className="border-b border-[#E5DDD2] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <h2 className="font-display text-2xl font-bold text-cocoa-text">
-                  Privacy Policy
-                </h2>
-                <span className="text-xs text-charcoal-text">Last Updated: 2026</span>
-              </div>
-              <div className="divide-y divide-[#E5DDD2]">
-                {PRIVACY_SECTIONS.map((section) => (
-                  <section key={section.title} className="py-5 first:pt-1 last:pb-1">
-                    <h3 className="text-sm sm:text-base font-bold text-cocoa-text mb-1.5">
-                      {section.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-charcoal-text leading-relaxed">
-                      {section.body}
-                    </p>
-                  </section>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'support' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-              <div className="lg:col-span-5 space-y-5">
-                <div>
-                  <h2 className="font-display text-2xl font-bold text-cocoa-text">
-                    Contact Support
-                  </h2>
-                  <p className="text-xs sm:text-sm text-charcoal-text mt-2 leading-relaxed">
-                    Have a question about workshop enrollment, Zoom classroom links, or student accounts? Write to us and our team will respond within one business day.
-                  </p>
-                </div>
-
-                <div className="border-t border-[#E5DDD2] pt-4 space-y-3 text-xs sm:text-sm">
-                  <div className="flex items-start gap-3">
-                    <span className="material-symbols-outlined text-[#8E3B2F] text-[18px] mt-0.5">
-                      mail
-                    </span>
-                    <div>
-                      <p className="font-semibold text-cocoa-text">Vidyalaya Desk</p>
-                      <p className="text-charcoal-text">support@matasangeeta.org</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="material-symbols-outlined text-[#8E3B2F] text-[18px] mt-0.5">
-                      call
-                    </span>
-                    <div>
-                      <p className="font-semibold text-cocoa-text">Phone &amp; WhatsApp</p>
-                      <p className="text-charcoal-text">+91 95001 33814 (Mon–Sat, 9 AM – 6 PM IST)</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="material-symbols-outlined text-[#8E3B2F] text-[18px] mt-0.5">
-                      location_on
-                    </span>
-                    <div>
-                      <p className="font-semibold text-cocoa-text">Main Campus</p>
-                      <p className="text-charcoal-text">Secunderabad, Hyderabad, Telangana</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                {supportSubmitted && (
-                  <div className="mb-4 p-3.5 rounded-xl bg-[#EEF6EE] border border-emerald-700/20 text-emerald-900 text-xs sm:text-sm flex items-center gap-2.5">
-                    <span className="material-symbols-outlined text-base text-emerald-700">
-                      check_circle
-                    </span>
-                    <span>
-                      Your message has been received by the Vidyalaya desk. We will reply shortly.
-                    </span>
-                  </div>
-                )}
-
-                <form onSubmit={handleSupportSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
-                        Full Name *
-                      </label>
-                      <input
-                        name="name"
-                        type="text"
-                        required
-                        value={supportForm.name}
-                        onChange={handleSupportChange}
-                        placeholder="Enter your full name"
-                        className="w-full h-11 bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl px-3.5 text-xs sm:text-sm outline-none transition-all placeholder:text-stone-400 text-cocoa-text"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
-                        Email Address *
-                      </label>
-                      <input
-                        name="email"
-                        type="email"
-                        required
-                        value={supportForm.email}
-                        onChange={handleSupportChange}
-                        placeholder="you@domain.com"
-                        className="w-full h-11 bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl px-3.5 text-xs sm:text-sm outline-none transition-all placeholder:text-stone-400 text-cocoa-text"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
-                      Topic
-                    </label>
-                    <div className="relative">
-                      <select
-                        name="topic"
-                        value={supportForm.topic}
-                        onChange={handleSupportChange}
-                        className="w-full h-11 appearance-none bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl pl-3.5 pr-9 text-xs sm:text-sm outline-none transition-all text-cocoa-text font-medium cursor-pointer"
-                      >
-                        <option value="Workshop Registration">Workshop Registration</option>
-                        <option value="Student Account & Login">Student Account &amp; Login</option>
-                        <option value="Zoom & Hybrid Access">Zoom &amp; Hybrid Access</option>
-                        <option value="Competitions & Certificates">Competitions &amp; Certificates</option>
-                        <option value="General Inquiry">General Inquiry</option>
-                      </select>
-                      <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 text-[18px]">
-                        expand_more
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
-                      Message *
-                    </label>
-                    <textarea
-                      name="message"
-                      rows={4}
-                      required
-                      value={supportForm.message}
-                      onChange={handleSupportChange}
-                      placeholder="How can we assist you?"
-                      className="w-full bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl p-3.5 text-xs sm:text-sm outline-none transition-all placeholder:text-stone-400 text-cocoa-text resize-y"
-                    />
-                  </div>
-
+            {/* Editorial Table-of-Contents Tab Menu */}
+            <nav
+              role="tablist"
+              aria-label="Legal and Support sections"
+              className="border-l border-stone-200 space-y-1"
+            >
+              {TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
                   <button
-                    type="submit"
-                    className="cursor-pointer w-full sm:w-auto px-7 h-11 bg-[#8E3B2F] hover:bg-[#A34335] text-white rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-md shadow-[#8E3B2F]/20 inline-flex items-center justify-center gap-2"
+                    key={tab.id}
+                    role="tab"
+                    aria-selected={isActive}
+                    type="button"
+                    onClick={() => handleTabChange(tab.id)}
+                    className={`cursor-pointer w-full text-left pl-4 pr-3 py-2.5 -ml-px border-l-2 transition-all flex items-baseline gap-3 ${
+                      isActive
+                        ? 'border-[#8E3B2F] text-cocoa-text font-semibold bg-[#8E3B2F]/[0.04]'
+                        : 'border-transparent text-charcoal-text hover:text-cocoa-text hover:border-stone-300'
+                    }`}
                   >
-                    <span>Send Message</span>
-                    <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                    <span
+                      className={`font-mono text-[11px] tracking-wider ${
+                        isActive ? 'text-[#8E3B2F] font-semibold' : 'text-stone-400'
+                      }`}
+                    >
+                      {tab.num}
+                    </span>
+                    <span className="text-sm tracking-tight">{tab.label}</span>
                   </button>
-                </form>
-              </div>
-            </div>
-          )}
+                );
+              })}
+            </nav>
 
-          {activeTab === 'faqs' && (
-            <div className="space-y-6">
-              <div className="border-b border-[#E5DDD2] pb-4">
-                <h2 className="font-display text-2xl font-bold text-cocoa-text">
-                  Frequently Asked Questions
-                </h2>
-                <p className="text-xs sm:text-sm text-charcoal-text mt-1">
-                  Common questions about Carnatic vocal, instrumental, and tala programs at the Vidyalaya.
+            {/* Compact Administrative Office Card */}
+            <div className="bg-[#FFFDF9] rounded-xl border border-stone-200/80 p-5 shadow-[0_8px_24px_-10px_rgba(36,26,21,0.06)] space-y-3">
+              <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#8E3B2F]">
+                Administrative Office
+              </p>
+              <div className="space-y-2 text-xs text-charcoal-text leading-relaxed">
+                <p>
+                  <span className="font-semibold text-cocoa-text block">Hyderabad Campus</span>
+                  Banjara Hills, Road No. 12, Hyderabad, Telangana
+                </p>
+                <p>
+                  <span className="font-semibold text-cocoa-text block">Office Hours</span>
+                  Mon – Sat · 9:00 AM – 6:00 PM IST
+                </p>
+                <p>
+                  <span className="font-semibold text-cocoa-text block">Email</span>
+                  support@matasangeeta.org
                 </p>
               </div>
+            </div>
+          </aside>
 
-              <div className="divide-y divide-[#E5DDD2]">
-                {FAQ_ITEMS.map((item, idx) => {
-                  const isOpen = openFaqIndex === idx;
-                  return (
-                    <div key={item.question} className="py-4 first:pt-1 last:pb-1">
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                        className="cursor-pointer w-full flex items-center justify-between gap-4 text-left py-1"
-                        aria-expanded={isOpen}
-                      >
-                        <span className="text-sm sm:text-base font-bold text-cocoa-text">
-                          {item.question}
-                        </span>
-                        <span
-                          className={`material-symbols-outlined text-[#8E3B2F] transition-transform duration-200 flex-shrink-0 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`}
+          {/* Right Content Panel */}
+          <div className="lg:col-span-8">
+            <div className="bg-[#FFFDF9] rounded-2xl border border-stone-200/80 p-8 sm:p-10 shadow-[0_12px_32px_-8px_rgba(36,26,21,0.08)]">
+              {activeTab === 'terms' && (
+                <div className="space-y-6">
+                  <div className="border-b border-stone-200/80 pb-5">
+                    <p className="text-xs text-stone-500 mb-1.5">
+                      Last updated: November 2026 • Effective for 2026–27 Academic Session
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-[28px] font-bold text-cocoa-text tracking-tight leading-[1.12]">
+                      Terms of Service
+                    </h2>
+                  </div>
+                  <div className="divide-y divide-stone-200/80">
+                    {TERMS_SECTIONS.map((section) => (
+                      <section key={section.title} className="py-5 first:pt-1 last:pb-1">
+                        <h3 className="text-sm sm:text-base font-bold text-cocoa-text mb-1.5">
+                          {section.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-charcoal-text leading-relaxed">
+                          {section.body}
+                        </p>
+                      </section>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'privacy' && (
+                <div className="space-y-6">
+                  <div className="border-b border-stone-200/80 pb-5">
+                    <p className="text-xs text-stone-500 mb-1.5">
+                      Last updated: November 2026 • Effective for 2026–27 Academic Session
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-[28px] font-bold text-cocoa-text tracking-tight leading-[1.12]">
+                      Privacy Policy
+                    </h2>
+                  </div>
+                  <div className="divide-y divide-stone-200/80">
+                    {PRIVACY_SECTIONS.map((section) => (
+                      <section key={section.title} className="py-5 first:pt-1 last:pb-1">
+                        <h3 className="text-sm sm:text-base font-bold text-cocoa-text mb-1.5">
+                          {section.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-charcoal-text leading-relaxed">
+                          {section.body}
+                        </p>
+                      </section>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'support' && (
+                <div className="space-y-6">
+                  <div className="border-b border-stone-200/80 pb-5">
+                    <p className="text-xs text-stone-500 mb-1.5">
+                      Direct Academic &amp; Technical Assistance
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-[28px] font-bold text-cocoa-text tracking-tight leading-[1.12]">
+                      Contact Support
+                    </h2>
+                    <p className="text-xs sm:text-sm text-charcoal-text mt-2 leading-relaxed">
+                      Have a question about workshop enrollment, Zoom classroom links, or student accounts? Write to us and our team will respond within one business day.
+                    </p>
+                  </div>
+
+                  {supportSubmitted && (
+                    <div className="p-3.5 rounded-xl bg-[#EEF6EE] border border-emerald-700/20 text-emerald-900 text-xs sm:text-sm flex items-center gap-2.5">
+                      <span className="material-symbols-outlined text-base text-emerald-700">
+                        check_circle
+                      </span>
+                      <span>
+                        Your message has been received by the Vidyalaya desk. We will reply shortly.
+                      </span>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSupportSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
+                          Full Name *
+                        </label>
+                        <input
+                          name="name"
+                          type="text"
+                          required
+                          value={supportForm.name}
+                          onChange={handleSupportChange}
+                          placeholder="Enter your full name"
+                          className="w-full h-11 bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl px-3.5 text-xs sm:text-sm outline-none transition-all placeholder:text-stone-400 text-cocoa-text"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
+                          Email Address *
+                        </label>
+                        <input
+                          name="email"
+                          type="email"
+                          required
+                          value={supportForm.email}
+                          onChange={handleSupportChange}
+                          placeholder="you@domain.com"
+                          className="w-full h-11 bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl px-3.5 text-xs sm:text-sm outline-none transition-all placeholder:text-stone-400 text-cocoa-text"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
+                        Topic
+                      </label>
+                      <div className="relative">
+                        <select
+                          name="topic"
+                          value={supportForm.topic}
+                          onChange={handleSupportChange}
+                          className="w-full h-11 appearance-none bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl pl-3.5 pr-9 text-xs sm:text-sm outline-none transition-all text-cocoa-text font-medium cursor-pointer"
                         >
+                          <option value="Workshop Registration">Workshop Registration</option>
+                          <option value="Student Account & Login">Student Account &amp; Login</option>
+                          <option value="Zoom & Hybrid Access">Zoom &amp; Hybrid Access</option>
+                          <option value="Competitions & Certificates">Competitions &amp; Certificates</option>
+                          <option value="General Inquiry">General Inquiry</option>
+                        </select>
+                        <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 text-[18px]">
                           expand_more
                         </span>
-                      </button>
-                      {isOpen && (
-                        <p className="text-xs sm:text-sm text-charcoal-text leading-relaxed mt-2 pr-6">
-                          {item.answer}
-                        </p>
-                      )}
+                      </div>
                     </div>
-                  );
-                })}
-              </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
+                        Message *
+                      </label>
+                      <textarea
+                        name="message"
+                        rows={4}
+                        required
+                        value={supportForm.message}
+                        onChange={handleSupportChange}
+                        placeholder="How can we assist you?"
+                        className="w-full bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl p-3.5 text-xs sm:text-sm outline-none transition-all placeholder:text-stone-400 text-cocoa-text resize-y"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="cursor-pointer w-full sm:w-auto px-7 h-11 bg-[#8E3B2F] hover:bg-[#A34335] text-white rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-md shadow-[#8E3B2F]/20 inline-flex items-center justify-center gap-2"
+                    >
+                      <span>Send Message</span>
+                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {activeTab === 'faqs' && (
+                <div className="space-y-6">
+                  <div className="border-b border-stone-200/80 pb-5">
+                    <p className="text-xs text-stone-500 mb-1.5">
+                      Admissions, Classes &amp; Certification
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-[28px] font-bold text-cocoa-text tracking-tight leading-[1.12]">
+                      Frequently Asked Questions
+                    </h2>
+                  </div>
+
+                  <div className="divide-y divide-stone-200/80">
+                    {FAQ_ITEMS.map((item, idx) => {
+                      const isOpen = openFaqIndex === idx;
+                      const indexLabel = String(idx + 1).padStart(2, '0');
+                      return (
+                        <div key={item.question} className="py-4 first:pt-1 last:pb-1">
+                          <button
+                            type="button"
+                            onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                            className="cursor-pointer w-full flex items-baseline justify-between gap-4 text-left py-1 group"
+                            aria-expanded={isOpen}
+                          >
+                            <span className="flex items-baseline gap-3 text-sm sm:text-base font-bold text-cocoa-text group-hover:text-[#8E3B2F] transition-colors">
+                              <span className="font-mono text-xs text-[#8E3B2F] font-semibold flex-shrink-0">
+                                {indexLabel}.
+                              </span>
+                              <span>{item.question}</span>
+                            </span>
+                            <span
+                              className="text-lg font-light text-[#8E3B2F] w-5 text-center flex-shrink-0 select-none"
+                              aria-hidden="true"
+                            >
+                              {isOpen ? '−' : '+'}
+                            </span>
+                          </button>
+
+                          <div
+                            className={`grid transition-all duration-300 ease-out ${
+                              isOpen ? 'grid-rows-[1fr] opacity-100 mt-2' : 'grid-rows-[0fr] opacity-0'
+                            }`}
+                          >
+                            <div className="overflow-hidden">
+                              <p className="text-xs sm:text-sm text-charcoal-text leading-relaxed pl-7 pr-6 pb-1">
+                                {item.answer}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
