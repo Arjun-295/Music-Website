@@ -70,6 +70,7 @@ const AdminCompetition = () => {
   // Form states
   const [competitionName, setCompetitionName] = useState('');
   const [competitionType, setCompetitionType] = useState('Singing (Vocal)');
+  const [customCompetitionType, setCustomCompetitionType] = useState('');
   const [description, setDescription] = useState('');
   const [bannerPreview, setBannerPreview] = useState(null);
 
@@ -81,7 +82,16 @@ const AdminCompetition = () => {
   const [venueLink, setVenueLink] = useState('');
 
   const [participationMode, setParticipationMode] = useState('Solo');
+  const [customParticipationMode, setCustomParticipationMode] = useState('');
   const [ageGroup, setAgeGroup] = useState('Under 10');
+  const [customAgeGroup, setCustomAgeGroup] = useState('');
+
+  const effectiveCompetitionType =
+    competitionType === 'Custom...' ? customCompetitionType.trim() || 'Custom' : competitionType;
+  const effectiveParticipationMode =
+    participationMode === 'Custom' ? customParticipationMode.trim() || 'Custom' : participationMode;
+  const effectiveAgeGroup =
+    ageGroup === 'Custom...' ? customAgeGroup.trim() || 'Custom' : ageGroup;
   const [registrationFee, setRegistrationFee] = useState('');
   const [maxParticipants, setMaxParticipants] = useState('');
   const [prizeDetails, setPrizeDetails] = useState('');
@@ -134,9 +144,24 @@ const AdminCompetition = () => {
       showToast('Please enter a competition name.', 'error');
       return;
     }
+    if (competitionType === 'Custom...' && !customCompetitionType.trim()) {
+      showToast('Please enter a custom competition type.', 'error');
+      return;
+    }
+    if (participationMode === 'Custom' && !customParticipationMode.trim()) {
+      showToast('Please enter a custom participation mode.', 'error');
+      return;
+    }
+    if (ageGroup === 'Custom...' && !customAgeGroup.trim()) {
+      showToast('Please enter a custom age group.', 'error');
+      return;
+    }
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     setAutosaveTime(now);
-    showToast(`"${competitionName}" published successfully!`, 'success');
+    showToast(
+      `"${competitionName}" (${effectiveCompetitionType} • ${effectiveParticipationMode}) published successfully!`,
+      'success'
+    );
   };
 
   return (
@@ -196,7 +221,7 @@ const AdminCompetition = () => {
           </Link>
 
           <Link
-            to="/workshops"
+            to="/"
             className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all duration-200 active:scale-95"
           >
             <span className="material-symbols-outlined">theater_comedy</span>
@@ -346,7 +371,17 @@ const AdminCompetition = () => {
                   <option>Instrumental (Veena, Violin, Flute)</option>
                   <option>Percussion (Mridangam, Ghatam)</option>
                   <option>Group Band / Ensemble</option>
+                  <option value="Custom...">Custom...</option>
                 </select>
+                {competitionType === 'Custom...' && (
+                  <input
+                    value={customCompetitionType}
+                    onChange={(e) => setCustomCompetitionType(e.target.value)}
+                    className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
+                    placeholder="Enter custom competition type (e.g., Harikatha)"
+                    type="text"
+                  />
+                )}
               </div>
 
               <div className="col-span-2">
@@ -527,7 +562,7 @@ const AdminCompetition = () => {
                 <label className="block text-label-md font-semibold text-outline mb-2">
                   Participation Mode
                 </label>
-                <div className="flex gap-4">
+                <div className="flex gap-3">
                   <button
                     type="button"
                     onClick={() => setParticipationMode('Solo')}
@@ -537,7 +572,7 @@ const AdminCompetition = () => {
                         : 'border-transparent bg-surface-container-low text-on-surface hover:bg-surface-container'
                     }`}
                   >
-                    <span className="material-symbols-outlined mr-2 text-lg">person</span>
+                    <span className="material-symbols-outlined mr-1.5 text-lg">person</span>
                     Solo
                   </button>
                   <button
@@ -549,10 +584,31 @@ const AdminCompetition = () => {
                         : 'border-transparent bg-surface-container-low text-on-surface hover:bg-surface-container'
                     }`}
                   >
-                    <span className="material-symbols-outlined mr-2 text-lg">groups</span>
+                    <span className="material-symbols-outlined mr-1.5 text-lg">groups</span>
                     Group
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setParticipationMode('Custom')}
+                    className={`flex-1 flex items-center justify-center p-4 rounded-lg cursor-pointer border-2 transition-all font-medium text-label-md ${
+                      participationMode === 'Custom'
+                        ? 'border-primary bg-primary-container/20 text-primary font-bold shadow-xs'
+                        : 'border-transparent bg-surface-container-low text-on-surface hover:bg-surface-container'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined mr-1.5 text-lg">edit</span>
+                    Custom
+                  </button>
                 </div>
+                {participationMode === 'Custom' && (
+                  <input
+                    value={customParticipationMode}
+                    onChange={(e) => setCustomParticipationMode(e.target.value)}
+                    className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
+                    placeholder="e.g., Duet, Trio, or Family Ensemble"
+                    type="text"
+                  />
+                )}
               </div>
 
               <div>
@@ -568,7 +624,17 @@ const AdminCompetition = () => {
                   <option>10 - 15</option>
                   <option>15 - 18</option>
                   <option>Open Category</option>
+                  <option value="Custom...">Custom...</option>
                 </select>
+                {ageGroup === 'Custom...' && (
+                  <input
+                    value={customAgeGroup}
+                    onChange={(e) => setCustomAgeGroup(e.target.value)}
+                    className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
+                    placeholder="Enter custom age group (e.g., 18 - 25 Years)"
+                    type="text"
+                  />
+                )}
               </div>
 
               <div>
@@ -865,7 +931,7 @@ const AdminCompetition = () => {
                     <h4 className="font-display text-2xl font-bold">
                       {competitionName || 'Margazhi Sangeeta Mahotsav'}
                     </h4>
-                    <p className="text-sm opacity-80">{competitionType}</p>
+                    <p className="text-sm opacity-80">{effectiveCompetitionType}</p>
                   </div>
                 )}
               </div>
@@ -878,7 +944,7 @@ const AdminCompetition = () => {
                       {competitionName || 'Untitled Competition'}
                     </h2>
                     <span className="inline-block bg-secondary-container text-on-secondary-container text-xs font-semibold px-3 py-1 rounded-full mt-2">
-                      {competitionType} • {participationMode}
+                      {effectiveCompetitionType} • {effectiveParticipationMode}
                     </span>
                   </div>
                   <div className="text-right">
@@ -910,7 +976,7 @@ const AdminCompetition = () => {
                   </div>
                   <div>
                     <span className="text-outline text-xs block">Age Category</span>
-                    <span className="font-semibold">{ageGroup}</span>
+                    <span className="font-semibold">{effectiveAgeGroup}</span>
                   </div>
                 </div>
 
