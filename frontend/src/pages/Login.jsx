@@ -98,7 +98,7 @@ const Login = () => {
             
             <p className="mt-6 text-center text-label-sm text-on-surface-variant">
               New to the Vidyalaya?{' '}
-              <Link to="/signup" className="text-primary font-bold hover:underline">
+              <Link to="/register" className="text-primary font-bold hover:underline">
                 Create Student Account / Join Now
               </Link>
             </p>

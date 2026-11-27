@@ -1,19 +1,45 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { workshops } from '../data/workshopsData';
+
+const CATEGORY_TO_DISCIPLINE = {
+  Vocal: 'Vocal',
+  Instrumental: 'Veena',
+  Rhythm: 'Mridangam'
+};
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const workshopParam = searchParams.get('workshop');
+  const selectedWorkshop = workshopParam
+    ? workshops.find(
+        (w) => w.id === workshopParam || String(w.numericId) === String(workshopParam)
+      ) || null
+    : null;
+
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
-    discipline: 'Vocal',
+    discipline: selectedWorkshop
+      ? CATEGORY_TO_DISCIPLINE[selectedWorkshop.category] || 'Vocal'
+      : 'Vocal',
     level: 'Beginner',
-    mode: 'Hybrid',
+    mode: selectedWorkshop?.mode || 'Hybrid',
     agreed: false
   });
+
+  useEffect(() => {
+    if (!selectedWorkshop) return;
+    setFormData((prev) => ({
+      ...prev,
+      discipline: CATEGORY_TO_DISCIPLINE[selectedWorkshop.category] || prev.discipline,
+      mode: selectedWorkshop.mode || prev.mode
+    }));
+  }, [selectedWorkshop]);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,10 +79,23 @@ const SignUp = () => {
     }, 600);
   };
 
+  const inputClassName =
+    'w-full h-11 bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl px-3.5 text-xs sm:text-sm outline-none transition-all placeholder:text-stone-400 text-cocoa-text';
+
+  const selectClassName =
+    'w-full h-11 appearance-none bg-[#FBF8F3] border border-stone-300 focus:border-[#8E3B2F] focus:ring-1 focus:ring-[#8E3B2F]/20 rounded-xl pl-3 pr-8 text-xs outline-none transition-all text-cocoa-text font-medium cursor-pointer';
+
   return (
-    <div className="bg-surface font-body text-on-surface selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
-      {/* Background Watermark */}
-      <div className="fixed inset-0 z-0 pointer-events-none opacity-5 flex justify-center items-center">
+    <div className="bg-[#FAF6F0] font-body text-cocoa-text selection:bg-[#8E3B2F]/15 selection:text-[#8E3B2F] min-h-screen flex flex-col relative">
+      {/* Subtle Parchment Warmth & Watermark */}
+      <div
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 18% 22%, rgba(142, 59, 47, 0.05) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(184, 134, 74, 0.06) 0%, transparent 50%)'
+        }}
+      />
+      <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.04] flex justify-center items-center">
         <img 
           className="w-full h-full object-cover veena-bg" 
           src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpbwHEpGS-j0gdYAswmYlTfXbS4upSVcBvw7DIP1RH0iXGhp6PXdyQsTaiNM2LVrdfopCwzaozpmZirDeMw7ix7qsht2lptwvm-li0SrK6DHNEQp8jX9XdM47eBCSvjDn0a3W-aEUKnnfK1oKCB1DOf7ZtA7VJT9H2A2-EY9Q0Hvpds8jiScS85Kk94ckufw80urvbvHfqxsIg32NVmuaAZfCnWEt8pxSZ1hk7-WYBp2wjEAKCb-IYD1IJ5WmbH_ufhN7WrRYa7H0Q" 
@@ -65,176 +104,173 @@ const SignUp = () => {
       </div>
 
       <main className="flex-grow flex items-center justify-center pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative z-10 w-full max-w-7xl mx-auto min-h-[calc(100vh-80px)]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full my-auto">
-          {/* Column 1: Heading, Value Proposition & Gurukula Heritage */}
-          <div className="lg:col-span-5 flex flex-col justify-center space-y-5 text-left">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center w-full my-auto">
+          {/* Column 1: Editorial Heading, Lineage & Quote */}
+          <div className="lg:col-span-5 flex flex-col justify-center space-y-6 text-left">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container/50 border border-primary/20 text-on-primary-container text-xs font-semibold tracking-wider uppercase mb-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-                Gurukula Admission 2026
-              </div>
-              <h1 className="font-display text-3xl sm:text-4xl xl:text-[42px] text-cocoa-text font-bold leading-tight tracking-tight">
-                Begin Your Sacred Journey in Carnatic Melody
+              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8E3B2F] mb-3">
+                Gurukula Admission · 2026
+              </p>
+              <h1 className="font-display text-3xl sm:text-4xl xl:text-[44px] text-cocoa-text font-bold leading-[1.1] tracking-tight">
+                Begin Your Sacred Journey in{' '}
+                <span className="italic font-normal text-[#8E3B2F]">Carnatic Melody</span>
               </h1>
-              <p className="text-on-surface-variant text-sm sm:text-base mt-3 leading-relaxed">
+              <p className="text-charcoal-text text-sm sm:text-base mt-3.5 leading-relaxed">
                 Join a lineage dedicated to lyrical purity, rhythmic mastery, and spiritual resonance. Learn directly under celebrated maestros.
               </p>
             </div>
 
-            {/* Value Highlights */}
-            <div className="space-y-3 pt-1">
-              <div className="flex items-start gap-3 bg-white/60 backdrop-blur-sm p-3 rounded-xl border border-outline-variant/30 shadow-xs">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="material-symbols-outlined text-lg">workspace_premium</span>
-                </div>
+            {/* Editorial Lineage List */}
+            <div className="border-y border-[#D6C7B8]/80 divide-y divide-[#D6C7B8]/80">
+              <div className="py-3.5 flex items-baseline gap-4">
+                <span className="font-display italic text-sm text-[#8E3B2F] w-5 flex-shrink-0">I.</span>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-cocoa-text">Master Gurus &amp; Direct Mentorship</h4>
-                  <p className="text-xs text-on-surface-variant">Preserving GNB and traditional Thanjavur banis.</p>
+                  <p className="text-xs text-charcoal-text mt-0.5">Preserving GNB and traditional Thanjavur banis.</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 bg-white/60 backdrop-blur-sm p-3 rounded-xl border border-outline-variant/30 shadow-xs">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="material-symbols-outlined text-lg">school</span>
-                </div>
+              <div className="py-3.5 flex items-baseline gap-4">
+                <span className="font-display italic text-sm text-[#8E3B2F] w-5 flex-shrink-0">II.</span>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-cocoa-text">Structured Curriculum &amp; Certification</h4>
-                  <p className="text-xs text-on-surface-variant">From Abhyasa Ganam foundations to advanced RTP.</p>
+                  <p className="text-xs text-charcoal-text mt-0.5">From Abhyasa Ganam foundations to advanced RTP.</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 bg-white/60 backdrop-blur-sm p-3 rounded-xl border border-outline-variant/30 shadow-xs">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="material-symbols-outlined text-lg">devices</span>
-                </div>
+              <div className="py-3.5 flex items-baseline gap-4">
+                <span className="font-display italic text-sm text-[#8E3B2F] w-5 flex-shrink-0">III.</span>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-cocoa-text">Global Hybrid Classrooms</h4>
-                  <p className="text-xs text-on-surface-variant">Studio-quality Zoom sessions &amp; Chennai main campus.</p>
+                  <p className="text-xs text-charcoal-text mt-0.5">Studio-quality Zoom sessions &amp; Chennai main campus.</p>
                 </div>
               </div>
             </div>
 
-            {/* Quote snippet */}
-            <div className="hidden sm:flex items-center gap-3 pt-2 text-xs text-on-surface-variant italic border-t border-outline-variant/20">
-              <span className="material-symbols-outlined text-primary text-base not-italic">format_quote</span>
-              <span>"Music is not merely sound; it is an intimate prayer of the soul."</span>
-            </div>
+            {/* Attributed Quote */}
+            <blockquote className="hidden sm:block border-l-2 border-[#8E3B2F]/40 pl-4 py-0.5">
+              <p className="font-display italic text-sm text-cocoa-text/90 leading-relaxed">
+                &ldquo;Is there a righteous path without the knowledge of music and devotion?&rdquo;
+              </p>
+              <footer className="text-[11px] font-semibold tracking-wide uppercase text-[#8E3B2F] mt-1">
+                — Saint Tyagaraja
+              </footer>
+            </blockquote>
           </div>
 
-          {/* Column 2: Compact Registration Form (Fits single viewport) */}
+          {/* Column 2: Compact Registration Form */}
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <div className="glass-card bg-surface-container-lowest/95 backdrop-blur-md rounded-2xl p-5 sm:p-7 shadow-[0_20px_50px_-15px_rgba(116,86,96,0.12)] border border-outline-variant/40">
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-outline-variant/20">
+            <div className="glass-card bg-white/95 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-[0_20px_50px_-15px_rgba(74,59,56,0.12)] border border-[#D6C7B8]/70">
+              <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-[#E5DDD2]">
                 <div>
                   <h2 className="font-display text-xl sm:text-2xl text-cocoa-text font-bold">
                     Create Student Account
                   </h2>
-                  <p className="text-xs text-on-surface-variant">Step into the online Vidyalaya portal</p>
+                  <p className="text-xs text-charcoal-text mt-0.5">Step into the online Vidyalaya portal</p>
                 </div>
                 <Link
                   to="/login"
-                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-[#8E3B2F] hover:underline flex items-center gap-1"
                 >
                   <span>Already enrolled? Sign In</span>
                   <span className="material-symbols-outlined text-xs">arrow_forward</span>
                 </Link>
               </div>
 
+              {selectedWorkshop && (
+                <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#FAF6F0] border border-[#D6C7B8]/80 text-xs flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8E3B2F] block">
+                      Selected Workshop
+                    </span>
+                    <p className="font-semibold text-cocoa-text truncate">
+                      {selectedWorkshop.title}
+                    </p>
+                  </div>
+                  <span className="text-[11px] text-charcoal-text whitespace-nowrap flex-shrink-0">
+                    {selectedWorkshop.dates}
+                  </span>
+                </div>
+              )}
+
               {error && (
-                <div className="mb-4 p-2.5 rounded-lg bg-error-container text-on-error-container text-xs flex items-center gap-2 animate-fadeIn">
+                <div className="mb-4 p-2.5 rounded-lg bg-[#FDECEC] border border-[#8E3B2F]/25 text-[#8E3B2F] text-xs flex items-center gap-2 animate-fadeIn">
                   <span className="material-symbols-outlined text-sm">error</span>
                   <span>{error}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSignUp} className="space-y-3.5">
+              <form onSubmit={handleSignUp} className="space-y-4">
                 {/* Full Name */}
                 <div>
-                  <label className="block text-xs font-semibold text-cocoa-text mb-1">
+                  <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
                     Full Name *
                   </label>
-                  <div className="relative">
-                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
-                      person
-                    </span>
+                  <input
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    className={inputClassName}
+                    placeholder="Enter your full name"
+                    type="text"
+                    required
+                  />
+                </div>
+
+                {/* Email & Phone Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
+                      Email Address *
+                    </label>
                     <input
-                      name="fullName"
-                      value={formData.fullName}
+                      name="email"
+                      value={formData.email}
                       onChange={handleChange}
-                      className="w-full bg-warm-cream/50 border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/20 rounded-xl py-2 pl-9 pr-3 text-xs sm:text-sm outline-none transition-all placeholder:text-outline/70 text-cocoa-text"
-                      placeholder="e.g. Arjun Sharma"
-                      type="text"
+                      className={inputClassName}
+                      placeholder="you@domain.com"
+                      type="email"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
+                      Mobile Number *
+                    </label>
+                    <input
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className={inputClassName}
+                      placeholder="+91 98400 00000"
+                      type="tel"
                       required
                     />
                   </div>
                 </div>
 
-                {/* Email & Phone Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-cocoa-text mb-1">
-                      Email Address *
-                    </label>
-                    <div className="relative">
-                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
-                        mail
-                      </span>
-                      <input
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        className="w-full bg-warm-cream/50 border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/20 rounded-xl py-2 pl-9 pr-3 text-xs sm:text-sm outline-none transition-all placeholder:text-outline/70 text-cocoa-text"
-                        placeholder="student@example.com"
-                        type="email"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-cocoa-text mb-1">
-                      Mobile Number *
-                    </label>
-                    <div className="relative">
-                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
-                        call
-                      </span>
-                      <input
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        className="w-full bg-warm-cream/50 border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/20 rounded-xl py-2 pl-9 pr-3 text-xs sm:text-sm outline-none transition-all placeholder:text-outline/70 text-cocoa-text"
-                        placeholder="+91 98765 43210"
-                        type="tel"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-
                 {/* Password & Confirm Password Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-cocoa-text mb-1">
+                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
                       Password *
                     </label>
                     <div className="relative">
-                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
-                        lock
-                      </span>
                       <input
                         name="password"
                         value={formData.password}
                         onChange={handleChange}
-                        className="w-full bg-warm-cream/50 border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/20 rounded-xl py-2 pl-9 pr-8 text-xs sm:text-sm outline-none transition-all placeholder:text-outline/70 text-cocoa-text"
-                        placeholder="Min 6 chars"
+                        className={`${inputClassName} pr-9`}
+                        placeholder="Create a password"
                         type={showPassword ? 'text' : 'password'}
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="cursor-pointer absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-primary"
+                        className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-[#8E3B2F] transition-colors"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
                       >
                         <span className="material-symbols-outlined text-[16px]">
                           {showPassword ? 'visibility_off' : 'visibility'}
@@ -244,76 +280,86 @@ const SignUp = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-cocoa-text mb-1">
+                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
                       Confirm Password *
                     </label>
-                    <div className="relative">
-                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
-                        lock_reset
-                      </span>
-                      <input
-                        name="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                        className="w-full bg-warm-cream/50 border border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/20 rounded-xl py-2 pl-9 pr-3 text-xs sm:text-sm outline-none transition-all placeholder:text-outline/70 text-cocoa-text"
-                        placeholder="Repeat password"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                      />
-                    </div>
+                    <input
+                      name="confirmPassword"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      className={inputClassName}
+                      placeholder="Confirm your password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                    />
                   </div>
                 </div>
 
                 {/* Musical Discipline, Level & Mode - 3 column row */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
                       Discipline
                     </label>
-                    <select
-                      name="discipline"
-                      value={formData.discipline}
-                      onChange={handleChange}
-                      className="w-full bg-warm-cream/60 border border-outline-variant/60 focus:border-primary rounded-xl py-1.5 px-2.5 text-xs outline-none text-cocoa-text font-medium"
-                    >
-                      <option value="Vocal">Carnatic Vocal</option>
-                      <option value="Veena">Saraswati Veena</option>
-                      <option value="Violin">Carnatic Violin</option>
-                      <option value="Mridangam">Mridangam / Tala</option>
-                      <option value="Bhajans">Bhajans &amp; Stotras</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="discipline"
+                        value={formData.discipline}
+                        onChange={handleChange}
+                        className={selectClassName}
+                      >
+                        <option value="Vocal">Carnatic Vocal</option>
+                        <option value="Veena">Saraswati Veena</option>
+                        <option value="Violin">Carnatic Violin</option>
+                        <option value="Mridangam">Mridangam / Tala</option>
+                        <option value="Bhajans">Bhajans &amp; Stotras</option>
+                      </select>
+                      <span className="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 text-[18px]">
+                        expand_more
+                      </span>
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
                       Skill Level
                     </label>
-                    <select
-                      name="level"
-                      value={formData.level}
-                      onChange={handleChange}
-                      className="w-full bg-warm-cream/60 border border-outline-variant/60 focus:border-primary rounded-xl py-1.5 px-2.5 text-xs outline-none text-cocoa-text font-medium"
-                    >
-                      <option value="Beginner">Beginner (Foundations)</option>
-                      <option value="Intermediate">Intermediate (Varnams)</option>
-                      <option value="Advanced">Advanced (Manodharma)</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="level"
+                        value={formData.level}
+                        onChange={handleChange}
+                        className={selectClassName}
+                      >
+                        <option value="Beginner">Beginner (Foundations)</option>
+                        <option value="Intermediate">Intermediate (Varnams)</option>
+                        <option value="Advanced">Advanced (Manodharma)</option>
+                      </select>
+                      <span className="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 text-[18px]">
+                        expand_more
+                      </span>
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                    <label className="block text-xs font-semibold text-cocoa-text mb-1.5">
                       Mode
                     </label>
-                    <select
-                      name="mode"
-                      value={formData.mode}
-                      onChange={handleChange}
-                      className="w-full bg-warm-cream/60 border border-outline-variant/60 focus:border-primary rounded-xl py-1.5 px-2.5 text-xs outline-none text-cocoa-text font-medium"
-                    >
-                      <option value="Hybrid">Hybrid</option>
-                      <option value="Online">Online Zoom</option>
-                      <option value="In-Person">In-Person Chennai</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="mode"
+                        value={formData.mode}
+                        onChange={handleChange}
+                        className={selectClassName}
+                      >
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="Online">Online Zoom</option>
+                        <option value="In-Person">In-Person Chennai</option>
+                      </select>
+                      <span className="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 text-[18px]">
+                        expand_more
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -325,12 +371,12 @@ const SignUp = () => {
                       type="checkbox"
                       checked={formData.agreed}
                       onChange={handleChange}
-                      className="mt-0.5 rounded border-outline-variant text-primary focus:ring-primary/20 w-3.5 h-3.5 cursor-pointer"
+                      className="mt-0.5 rounded border-stone-300 text-[#8E3B2F] focus:ring-[#8E3B2F]/20 accent-[#8E3B2F] w-3.5 h-3.5 cursor-pointer"
                       required
                     />
-                    <span className="text-[11px] text-on-surface-variant leading-tight group-hover:text-primary transition-colors">
+                    <span className="text-[11px] text-charcoal-text leading-tight group-hover:text-[#8E3B2F] transition-colors">
                       I agree to the Vidyalaya's traditional discipline and{' '}
-                      <a href="#" className="text-primary font-bold hover:underline">
+                      <a href="#" className="text-[#8E3B2F] font-bold hover:underline">
                         Student Code of Conduct
                       </a>.
                     </span>
@@ -341,7 +387,7 @@ const SignUp = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="cursor-pointer w-full bg-[#8E3B2F] hover:bg-[#A34335] text-white py-3 rounded-xl font-semibold text-xs sm:text-sm hover:shadow-lg transition-all transform active:scale-[0.98] shadow-md shadow-primary/20 flex items-center justify-center gap-2 mt-1"
+                  className="cursor-pointer w-full bg-[#8E3B2F] hover:bg-[#A34335] text-white h-11 rounded-xl font-semibold text-xs sm:text-sm hover:shadow-lg transition-all transform active:scale-[0.98] shadow-md shadow-[#8E3B2F]/20 flex items-center justify-center gap-2 mt-1"
                 >
                   {loading ? (
                     <span>Registering Student Account...</span>

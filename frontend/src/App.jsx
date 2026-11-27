@@ -13,6 +13,7 @@ import SwaralayaCompetitions from './pages/SwaralayaCompetitions';
 import Gallery from './pages/Gallery';
 import AboutUs from './pages/AboutUs';
 import AdminCompetition from './pages/AdminCompetition';
+import LegalSupport from './pages/LegalSupport';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -43,6 +44,7 @@ function AppContent() {
         <Route path="/swaralaya-competitions" element={<SwaralayaCompetitions />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/about" element={<AboutUs />} />
+        <Route path="/legal" element={<LegalSupport />} />
         <Route path="/admin" element={<AdminCompetition />} />
         <Route path="/admin/create-competition" element={<AdminCompetition />} />
       </Routes>

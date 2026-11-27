@@ -5,6 +5,7 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const path = location.pathname;
+  const isRegistrationRoute = path === "/signup" || path === "/register";
 
   const getLinkClass = (targetPath) => {
     const baseClass =
@@ -49,12 +50,14 @@ const Header = () => {
             <Link className={getLinkClass("/login")} to="/login">
               Login
             </Link>
-            <Link
-              to="/signup"
-              className="cursor-pointer bg-primary text-on-primary px-8 py-3 rounded-full hover:scale-105 active:scale-95 transition-all duration-300 font-label-md text-label-md inline-block font-semibold shadow-sm hover:shadow"
-            >
-              Join Now
-            </Link>
+            {!isRegistrationRoute && (
+              <Link
+                to="/register"
+                className="cursor-pointer bg-[#8E3B2F] hover:bg-[#A34335] text-white px-8 py-3 rounded-full hover:scale-105 active:scale-95 transition-all duration-300 font-label-md text-label-md inline-block font-semibold shadow-sm hover:shadow"
+              >
+                Join Now
+              </Link>
+            )}
           </div>
         </div>
         <button 
@@ -114,13 +117,15 @@ const Header = () => {
             >
               Login
             </Link>
-            <Link
-              onClick={() => setMobileMenuOpen(false)}
-              to="/signup"
-              className="cursor-pointer text-center bg-primary text-on-primary px-8 py-3 rounded-full font-label-md text-label-md font-semibold shadow-sm"
-            >
-              Join Now
-            </Link>
+            {!isRegistrationRoute && (
+              <Link
+                onClick={() => setMobileMenuOpen(false)}
+                to="/register"
+                className="cursor-pointer text-center bg-[#8E3B2F] hover:bg-[#A34335] text-white px-8 py-3 rounded-full font-label-md text-label-md font-semibold shadow-sm"
+              >
+                Join Now
+              </Link>
+            )}
           </div>
         </div>
       )}

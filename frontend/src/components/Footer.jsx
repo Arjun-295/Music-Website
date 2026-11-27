@@ -32,10 +32,10 @@ const Footer = () => {
         <div className="space-y-4">
           <h5 className="font-label text-sm font-bold uppercase tracking-widest text-on-secondary-fixed-variant">Legal &amp; Support</h5>
           <nav className="flex flex-col gap-3">
-            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/">Terms of Service</Link>
-            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/">Privacy Policy</Link>
-            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/">Contact Support</Link>
-            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/">FAQs</Link>
+            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/legal?tab=terms">Terms of Service</Link>
+            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/legal?tab=privacy">Privacy Policy</Link>
+            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/legal?tab=support">Contact Support</Link>
+            <Link className="text-on-secondary-fixed-variant/80 hover:text-primary hover:translate-x-1 transition-all duration-300" to="/legal?tab=faqs">FAQs</Link>
           </nav>
         </div>
         <div className="space-y-4">
