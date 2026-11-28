@@ -1,0 +1,510 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Create New Activity | Carnatic Serenity Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-tab .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom Scrollbar for sleek admin look */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d2c3c6; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #807477; }
+        
+        .glass-card {
+            background: rgba(251, 249, 246, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(210, 195, 198, 0.3);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-bright": "#fbf9f6",
+                      "error-container": "#ffdad6",
+                      "tertiary-fixed": "#ffdeac",
+                      "outline-variant": "#d2c3c6",
+                      "secondary": "#51606a",
+                      "surface-container": "#efeeeb",
+                      "primary-fixed-dim": "#e3bdc7",
+                      "error": "#ba1a1a",
+                      "on-secondary-container": "#576670",
+                      "on-background": "#1b1c1a",
+                      "secondary-fixed-dim": "#b9c9d3",
+                      "inverse-on-surface": "#f2f0ed",
+                      "primary-container": "#efc8d3",
+                      "on-error": "#ffffff",
+                      "surface-container-low": "#f5f3f0",
+                      "on-primary-fixed-variant": "#5b3f48",
+                      "inverse-primary": "#e3bdc7",
+                      "on-secondary-fixed": "#0e1d25",
+                      "inverse-surface": "#30312f",
+                      "surface-variant": "#e4e2df",
+                      "on-secondary-fixed-variant": "#3a4952",
+                      "on-error-container": "#93000a",
+                      "on-tertiary-fixed": "#281900",
+                      "on-tertiary": "#ffffff",
+                      "surface-container-highest": "#e4e2df",
+                      "background": "#fbf9f6",
+                      "on-secondary": "#ffffff",
+                      "surface-tint": "#745660",
+                      "tertiary": "#735a31",
+                      "tertiary-fixed-dim": "#e3c290",
+                      "on-tertiary-fixed-variant": "#59431c",
+                      "on-primary-container": "#70525b",
+                      "on-tertiary-container": "#6e562d",
+                      "surface": "#fbf9f6",
+                      "surface-container-lowest": "#ffffff",
+                      "on-primary-fixed": "#2b151d",
+                      "surface-container-high": "#eae8e5",
+                      "on-surface-variant": "#4f4447",
+                      "on-surface": "#1b1c1a",
+                      "surface-dim": "#dbdad7",
+                      "outline": "#807477",
+                      "secondary-fixed": "#d5e5f0",
+                      "primary-fixed": "#ffd9e3",
+                      "tertiary-container": "#efcd9a",
+                      "secondary-container": "#d5e5f0",
+                      "primary": "#745660",
+                      "on-primary": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.5rem",
+                      "lg": "0.75rem",
+                      "xl": "1.25rem",
+                      "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": ["Playfair Display"],
+                      "display": ["Playfair Display"],
+                      "body": ["Inter"],
+                      "label": ["Inter"]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased overflow-x-hidden">
+<!-- Sidebar Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col p-4 z-50">
+<div class="mb-10 px-4">
+<h1 class="font-display text-headline-sm font-semibold text-primary">Carnatic Serenity</h1>
+<p class="text-label-sm text-on-surface-variant tracking-wider uppercase opacity-70">Admin Dashboard</p>
+</div>
+<nav class="flex-grow space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">emoji_events</span>
+<span class="text-label-md font-medium">Competitions</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-xl font-semibold active-tab transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">theater_comedy</span>
+<span class="text-label-md">Workshops</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-label-md font-medium">Students</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-md font-medium">Settings</span>
+</a>
+</nav>
+<div class="pt-4 mt-4 border-t border-outline-variant/30">
+<button class="w-full flex items-center gap-3 px-4 py-3 text-error hover:bg-error-container/20 rounded-xl transition-all duration-200">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-label-md font-semibold">Logout</span>
+</button>
+</div>
+</aside>
+<!-- Top AppBar -->
+<header class="fixed top-0 right-0 left-64 h-16 bg-surface/60 backdrop-blur-md border-b border-outline-variant z-40 flex justify-between items-center px-8">
+<h2 class="font-display text-headline-sm font-bold text-primary">Create New Activity</h2>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<input class="bg-surface-container-low border-none rounded-full px-4 py-1.5 text-sm focus:ring-2 focus:ring-primary/20 transition-all w-48 focus:w-64" placeholder="Search..." type="text">
+<span class="material-symbols-outlined absolute right-3 top-1.5 text-outline text-lg">search</span>
+</div>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-primary-container overflow-hidden border border-primary/20">
+<img alt="Admin Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpu2dCc1rEmGQ7LPEccMWil-corBiVUm0aXzxSEbIs-jMaoXc2PEdCkC0ksjkSX_bkg04sf_o6ZJ4fmM1anHM9Fn0qznMBC4DH6nJsXyOzRsrSNEtM0zxxKrLO80az72yenMs647eTSSRS7ykZbtoedxiSq3CBmn6Saq6zKKEO-sFsyXol8k9Jb8dC5neUOJdZ6nMUogD-TVJV4sfaf8n2zKs8GUYHSJ-bmMjn07VWwDSZDJICdb0G8aV5aCdzayuwSWwobc5yaHmT">
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-64 pt-24 pb-32 px-12 max-w-6xl mx-auto">
+<!-- Header -->
+<div class="mb-10 text-center max-w-2xl mx-auto">
+<h3 class="font-display text-headline-md text-on-surface mb-2">Compose Your Masterpiece</h3>
+<p class="text-body-md text-on-surface-variant">Create and publish workshops, events, or programs for your community with elegance and precision.</p>
+<div class="mt-6 flex justify-center">
+<div class="h-0.5 w-16 bg-primary/30 rounded-full"></div>
+<div class="mx-2 h-0.5 w-4 bg-primary/10 rounded-full"></div>
+<div class="h-0.5 w-16 bg-primary/30 rounded-full"></div>
+</div>
+</div>
+<form class="space-y-12">
+<!-- Section 1: Activity Type -->
+<section>
+<label class="block text-label-sm font-bold text-primary uppercase tracking-[0.2em] mb-6 text-center">Step 1: Choose Experience Type</label>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<label class="relative group cursor-pointer">
+<input checked="" class="peer sr-only" name="activity_type" type="radio" value="workshop">
+<div class="p-6 rounded-xl glass-card text-center border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary-container/20 transition-all duration-300 hover:shadow-lg">
+<span class="material-symbols-outlined text-4xl text-primary mb-4 block">theater_comedy</span>
+<h4 class="font-display text-headline-sm mb-2">Workshop</h4>
+<p class="text-label-md text-on-surface-variant">Intensive skill-building sessions, masterclasses, and hands-on training.</p>
+</div>
+</label>
+<label class="relative group cursor-pointer">
+<input class="peer sr-only" name="activity_type" type="radio" value="event">
+<div class="p-6 rounded-xl glass-card text-center border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary-container/20 transition-all duration-300 hover:shadow-lg">
+<span class="material-symbols-outlined text-4xl text-primary mb-4 block">emoji_events</span>
+<h4 class="font-display text-headline-sm mb-2">Event</h4>
+<p class="text-label-md text-on-surface-variant">Concerts, recitals, gallery walks, and community gatherings.</p>
+</div>
+</label>
+<label class="relative group cursor-pointer">
+<input class="peer sr-only" name="activity_type" type="radio" value="program">
+<div class="p-6 rounded-xl glass-card text-center border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary-container/20 transition-all duration-300 hover:shadow-lg">
+<span class="material-symbols-outlined text-4xl text-primary mb-4 block">school</span>
+<h4 class="font-display text-headline-sm mb-2">Program</h4>
+<p class="text-label-md text-on-surface-variant">Multi-session courses, seasonal camps, and long-term curriculum.</p>
+</div>
+</label>
+</div>
+</section>
+<!-- Section 2: Basic Information -->
+<section class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/40">
+<div class="flex items-center gap-3 mb-8">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold">2</span>
+<h3 class="font-display text-headline-sm">Basic Information</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-6">
+<div>
+<label class="block text-label-sm font-semibold mb-2">Activity Name</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" placeholder="e.g., Varnam Mastery Workshop" type="text">
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">Tagline</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" placeholder="A short catchy phrase..." type="text">
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">Organizer Name</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" type="text" value="Carnatic Serenity Academy">
+</div>
+</div>
+<div class="space-y-4">
+<label class="block text-label-sm font-semibold mb-2">Cover Image</label>
+<div class="aspect-video w-full rounded-xl border-2 border-dashed border-outline-variant bg-surface-bright flex flex-col items-center justify-center p-4 text-center cursor-pointer hover:bg-primary-container/10 transition-colors relative group overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-opacity" data-alt="A professional studio photography of a classical Indian musical instrument like a Veena or Sitara placed on a silk cloth, bathed in soft warm golden hour light with a minimalist aesthetic and blurred background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXkhofp_moCLszIJmUjs_9TKHIKt6XY7OQSYoUIh0OzMiuMh2vtlMFeqrXo0GFJnNP6zo4dyWlu9xWL8XigypYAzxJtD0iUUcRMoRh547CCxOs-tG9IGKbBh2GrX6l7RVS7ONkIWWSx1hoP20kmzR9phv2NWotBnzhdVn23RsPMQwGT3tU_rLqmh6eHJ68KmTBylmikwOEn42uqpDJakCJknrQjy4l_NA-4kvod1qPaKtcdgDL7nJYz-OI-qgSMmUqOHBMS1gpAUw_">
+<div class="z-10">
+<span class="material-symbols-outlined text-4xl text-outline mb-2">image</span>
+<p class="text-label-md text-on-surface-variant">Drop your masterpiece here or <span class="text-primary font-bold">browse</span></p>
+<p class="text-[10px] text-outline mt-1 uppercase tracking-widest">Recommended: 1600x900px</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8">
+<label class="block text-label-sm font-semibold mb-2">Short Description</label>
+<textarea class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2 resize-none" placeholder="Briefly describe what participants will experience..." rows="3"></textarea>
+</div>
+</section>
+<!-- Section 3: Schedule & Location -->
+<section class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/40">
+<div class="flex items-center gap-3 mb-8">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold">3</span>
+<h3 class="font-display text-headline-sm">Schedule &amp; Location</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<div>
+<label class="block text-label-sm font-semibold mb-2">Start Date &amp; Time</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" type="datetime-local">
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">End Date &amp; Time</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" type="datetime-local">
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">Registration Deadline</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" type="date">
+</div>
+</div>
+<div class="space-y-4">
+<label class="block text-label-sm font-semibold">Venue Type</label>
+<div class="flex flex-wrap gap-4">
+<label class="flex items-center gap-2 cursor-pointer bg-surface-bright px-4 py-2 rounded-full border border-outline-variant hover:bg-misty-sky/20 transition-all has-[:checked]:bg-primary-container has-[:checked]:border-primary">
+<input checked="" class="sr-only" name="venue_type" type="radio" value="offline">
+<span class="text-label-md">Offline</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer bg-surface-bright px-4 py-2 rounded-full border border-outline-variant hover:bg-misty-sky/20 transition-all has-[:checked]:bg-primary-container has-[:checked]:border-primary">
+<input class="sr-only" name="venue_type" type="radio" value="online">
+<span class="text-label-md">Online</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer bg-surface-bright px-4 py-2 rounded-full border border-outline-variant hover:bg-misty-sky/20 transition-all has-[:checked]:bg-primary-container has-[:checked]:border-primary">
+<input class="sr-only" name="venue_type" type="radio" value="hybrid">
+<span class="text-label-md">Hybrid</span>
+</label>
+</div>
+<div class="pt-4">
+<label class="block text-label-sm font-semibold mb-2">Venue Address / Meeting Link</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-0 top-2.5 text-outline text-lg">location_on</span>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all pl-7 pr-0 py-2" placeholder="Enter physical address or zoom link..." type="text">
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Participation Details -->
+<section class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/40">
+<div class="flex items-center gap-3 mb-8">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold">4</span>
+<h3 class="font-display text-headline-sm">Participation Details</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<div>
+<label class="block text-label-sm font-semibold mb-2">Age Group</label>
+<select class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2">
+<option>All Ages</option>
+<option>Kids (5-12)</option>
+<option>Teens (13-19)</option>
+<option>Adults (20+)</option>
+</select>
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">Max Participants</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" placeholder="No limit" type="number">
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">Fee (INR)</label>
+<div class="relative">
+<span class="absolute left-0 top-2.5 text-label-sm font-bold text-outline">₹</span>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all pl-4 pr-0 py-2" placeholder="0 for Free" type="text">
+</div>
+</div>
+<div class="flex flex-col justify-end pb-2">
+<label class="flex items-center gap-3 cursor-pointer">
+<div class="relative inline-block w-10 h-5 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 border-outline-variant appearance-none cursor-pointer checked:right-0 checked:border-primary checked:bg-primary right-5 transition-all duration-300" id="toggle" name="toggle" type="checkbox">
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-outline-variant cursor-pointer" for="toggle"></label>
+</div>
+<span class="text-label-md font-semibold">Enable Registration</span>
+</label>
+</div>
+</div>
+</section>
+<!-- Section 5: Specifics (Workshop Focused) -->
+<section class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/40">
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold">5</span>
+<h3 class="font-display text-headline-sm">Workshop Specifics</h3>
+</div>
+<span class="px-3 py-1 bg-primary-container text-primary text-[10px] font-bold uppercase tracking-widest rounded-full">Dynamic Section</span>
+</div>
+<div class="space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div>
+<label class="block text-label-sm font-semibold mb-2">Instructor Details</label>
+<input class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2" placeholder="Instructor Name &amp; Title" type="text">
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">Skill Level</label>
+<select class="w-full bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-2">
+<option>Beginner</option>
+<option>Intermediate</option>
+<option>Advanced</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-label-sm font-semibold mb-2">Learning Objectives</label>
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<input class="flex-grow bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-1" type="text" value="Mastering Sarali Varisai in 3 speeds">
+<button class="text-outline hover:text-error" type="button"><span class="material-symbols-outlined">delete</span></button>
+</div>
+<div class="flex items-center gap-2">
+<input class="flex-grow bg-surface-bright border-0 border-b border-outline focus:ring-0 focus:border-primary transition-all px-0 py-1" placeholder="Add another objective..." type="text">
+<button class="text-primary" type="button"><span class="material-symbols-outlined">add_circle</span></button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 6: Registration Form Builder -->
+<section class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/40">
+<div class="flex items-center gap-3 mb-8">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold">6</span>
+<h3 class="font-display text-headline-sm">Registration Form Builder</h3>
+</div>
+<div class="bg-surface-bright p-6 rounded-xl border border-outline-variant/20">
+<p class="text-label-sm text-outline mb-6">Select the information you want to collect from participants.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8">
+<label class="flex items-center gap-3 cursor-pointer group">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary w-5 h-5" disabled="" type="checkbox">
+<span class="text-label-md">Full Name <span class="text-[10px] text-outline ml-1">(Required)</span></span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary w-5 h-5" disabled="" type="checkbox">
+<span class="text-label-md">Email Address <span class="text-[10px] text-outline ml-1">(Required)</span></span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-5 h-5" type="checkbox">
+<span class="text-label-md">Phone Number</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-5 h-5" type="checkbox">
+<span class="text-label-md">Years of Training</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<input class="rounded border-outline-variant text-primary focus:ring-primary w-5 h-5" type="checkbox">
+<span class="text-label-md">Primary Instrument</span>
+</label>
+</div>
+<button class="mt-8 flex items-center gap-2 text-primary font-semibold hover:bg-primary-container/20 px-4 py-2 rounded-lg transition-all border border-primary/30" type="button">
+<span class="material-symbols-outlined">add</span>
+<span>Add Custom Field</span>
+</button>
+</div>
+</section>
+<!-- Section 7: Template Selection -->
+<section class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/40">
+<div class="flex items-center gap-3 mb-8">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold">7</span>
+<h3 class="font-display text-headline-sm">Display Template Selection</h3>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+<!-- Template 1 -->
+<label class="cursor-pointer group">
+<input checked="" class="peer sr-only" name="template" type="radio">
+<div class="border-2 border-transparent peer-checked:border-primary rounded-xl overflow-hidden transition-all grayscale peer-checked:grayscale-0 hover:grayscale-0">
+<div class="aspect-[3/4] bg-misty-sky relative flex flex-col justify-end p-3 overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A sophisticated UI preview of a 'Classic' web layout featuring elegant serif typography and a balanced symmetrical design, using soft cream and rosewood accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJ_5kxvFx4mWS7WXLCAroYEA4-7vUY8g5IApiroaa4XnO1ZiQOXn9XeC1b8SMUFdKFMHsPATsYUeZMjZmnn0Iu_GvDDqOmAdmM0JbaXl91QkigMXSy-PZlSclL4-nXrXlQEaRjwmthPDyzGokQ_NM7cgpCLXslyqSwmGwIZs8cf1Se4JD59HuBw78jIgLoNc-zbtKfwM9baU49p2CPxU4ToDRdtm8dQpH4KboO27w2jL-YugfELBC6IzUjIQbpPvjkOh6g3dmMLLnh">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<span class="relative text-[10px] font-bold text-white uppercase tracking-widest">Classic</span>
+</div>
+</div>
+</label>
+<!-- Template 2 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="template" type="radio">
+<div class="border-2 border-transparent peer-checked:border-primary rounded-xl overflow-hidden transition-all grayscale peer-checked:grayscale-0 hover:grayscale-0">
+<div class="aspect-[3/4] bg-blush-pink relative flex flex-col justify-end p-3 overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A modern 'Hero' web layout UI template with a large immersive background image, bold white sans-serif typography on top of a dark overlay, and a clear primary call to action button in pink." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDi3XbbNXYMSoFaFFdWwyYgVF54-AW1-IUk6fN_GQmSrHGn731ang9yxdWUdhCx9BvqjD04_R1SClDe-J8wqtVgXT25qbMYPqtE9Lg1tKfk4qPuKsMooomjPqP3O3k4aafj-tO7UBGTCxPuFdSnYsYytefE2Wuxhu4OpBXqayHjBw2_IaBomLgQp6MPbXzxyxs8DJi2-dVlqUxiRGOHqYp64SvosnRlcScRDWPF_nrOS3wUeI8IUoj1K-b8kfPam5JQEVJHJvi-KC5o">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<span class="relative text-[10px] font-bold text-white uppercase tracking-widest">Modern Hero</span>
+</div>
+</div>
+</label>
+<!-- Template 3 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="template" type="radio">
+<div class="border-2 border-transparent peer-checked:border-primary rounded-xl overflow-hidden transition-all grayscale peer-checked:grayscale-0 hover:grayscale-0">
+<div class="aspect-[3/4] bg-white relative flex flex-col justify-end p-3 overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A minimalist 'Zen' UI template featuring a vast white space, thin delicate brown lines for separators, and small centered artistic typography. The atmosphere is calm and breathable." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcNvFldO1NtNor5oagnjZ4vPezTsrqq9vdWHijVGQx1AE0QCzGl2iT9mUkrHlOpxhQnLwKtVhSScDcge6pmTvQpXcJmDstrptmLGusvIMFviu0w1ImfM4MVz4F1aI6muFEkIwFXv1sgSfD0svbXd4LyR7Cp_NM3NvrXjG-R_6tAOM0l8YR6RMs8L_BVWa-7djZmFf1RyUVqveiGDn8vOSltr_Rr705kwmlTA4kMWlOhN5hrBTs7yU6RHbpaHn4pocNhKsvN3t-sV5i">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<span class="relative text-[10px] font-bold text-white uppercase tracking-widest">Minimal</span>
+</div>
+</div>
+</label>
+<!-- Template 4 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="template" type="radio">
+<div class="border-2 border-transparent peer-checked:border-primary rounded-xl overflow-hidden transition-all grayscale peer-checked:grayscale-0 hover:grayscale-0">
+<div class="aspect-[3/4] bg-surface-container relative flex flex-col justify-end p-3 overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A 'Timeline' style UI layout template showing a vertical progress line with small nodes for each event, stylized as musical notes, using a palette of earthy browns and golds." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALiak11Dka2jOrt40ktK2bY9r5WjWBk8weWu11ZWNBQ6x2rnqh1HqEJkwGiHiFVsyvHMDauaiz9q5S-dwTu5GSRwYD8QhiR8dEmBzPXxuV53UH8SALA-nEcJr8gq3D-gLfnPOf9lRZ2CBJIfVV7_aYluPTK9lGqUlpdhde9zqBRcsiXVKFQa9HcPTzURZo0VV890QMT7Opj5E28-QHDtD08mLv7scqt3ouWVvzvL-8k9Nig_jOWXjfEisc8ksdx45yyJA4V6V0xwHf">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<span class="relative text-[10px] font-bold text-white uppercase tracking-widest">Timeline</span>
+</div>
+</div>
+</label>
+<!-- Template 5 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="template" type="radio">
+<div class="border-2 border-transparent peer-checked:border-primary rounded-xl overflow-hidden transition-all grayscale peer-checked:grayscale-0 hover:grayscale-0">
+<div class="aspect-[3/4] bg-misty-sky relative flex flex-col justify-end p-3 overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A professional 'Landing Page' UI layout with multiple distinct sections like features, testimonials, and FAQ blocks, using a sophisticated corporate yet artistic blue and gold color scheme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0W4cGnGfMoAQ507cwZYaq7wYPO86K1xfFbgFESocJzJy5aSQowLHTAzV541XhJpy-LtljBJ9G3DRfvqFJrZvZB7DPwXqLV04mFICuc-8Xjr4p3rZCCI5F51fze2gJV63j5hJ_QW57W_zmua1g96qF5p27bwhsQe6_MDeky0a4qRFBKF2rxyyYcj2R4TYWgH5rRUYL9R-6bpS4rdUEzQHP-SxvLlVq5euj0aslyjlpGfO4E3KFwU58Kf_frL26BMMXbGlskhHBjKfQ">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<span class="relative text-[10px] font-bold text-white uppercase tracking-widest">Landing Page</span>
+</div>
+</div>
+</label>
+</div>
+</section>
+</form>
+<!-- Footer -->
+<footer class="mt-20 py-8 border-t border-outline-variant/30 flex justify-between items-center opacity-60">
+<p class="text-label-sm">© 2024 Carnatic Serenity Music Academy</p>
+<div class="flex gap-6">
+<a class="text-label-sm hover:text-primary transition-colors" href="#">Support</a>
+<a class="text-label-sm hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-label-sm hover:text-primary transition-colors" href="#">Terms of Service</a>
+</div>
+</footer>
+</main>
+<!-- Bottom Sticky Action Bar -->
+<div class="fixed bottom-0 right-0 left-64 h-20 bg-surface/80 backdrop-blur-xl border-t border-outline-variant/30 px-12 flex items-center justify-between z-50">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-green-600">cloud_done</span>
+<span class="text-label-sm">Changes saved automatically</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-6 py-2.5 rounded-full border border-outline hover:bg-surface-container transition-all text-label-md font-semibold text-on-surface-variant">
+                Save as Draft
+            </button>
+<button class="px-6 py-2.5 rounded-full border border-primary text-primary hover:bg-primary-container transition-all text-label-md font-semibold">
+                Preview Page
+            </button>
+<button class="px-8 py-2.5 rounded-full bg-primary text-on-primary hover:shadow-lg hover:shadow-primary/20 transition-all text-label-md font-bold active:scale-95">
+                Publish Activity
+            </button>
+</div>
+</div>
+<script>
+        // Simple toggle for side nav active state (visual only for now)
+        const navLinks = document.querySelectorAll('aside nav a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                navLinks.forEach(l => {
+                    l.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-semibold', 'active-tab');
+                    l.classList.add('text-on-surface-variant');
+                    l.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+                });
+                link.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-semibold', 'active-tab');
+                link.classList.remove('text-on-surface-variant');
+                link.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
+            });
+        });
+
+        // Add ripple-like effect on button click
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                let ripple = document.createElement('span');
+                ripple.classList.add('absolute', 'bg-white/30', 'rounded-full', 'transform', 'scale-0', 'animate-ping');
+                ripple.style.width = '20px';
+                ripple.style.height = '20px';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 500);
+            });
+        });
+    </script>
+</body></html>
