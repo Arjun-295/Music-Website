@@ -12,7 +12,8 @@ import SecureCheckout from './pages/SecureCheckout';
 import SwaralayaCompetitions from './pages/SwaralayaCompetitions';
 import Gallery from './pages/Gallery';
 import AboutUs from './pages/AboutUs';
-import AdminCompetition from './pages/AdminCompetition';
+import AdminEvents from './pages/AdminEvents';
+import AdminDashboard from './pages/AdminDashboard';
 import LegalSupport from './pages/LegalSupport';
 
 import Header from './components/Header';
@@ -45,8 +46,11 @@ function AppContent() {
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/legal" element={<LegalSupport />} />
-        <Route path="/admin" element={<AdminCompetition />} />
-        <Route path="/admin/create-competition" element={<AdminCompetition />} />
+        <Route path="/admin" element={<AdminEvents />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/events" element={<AdminEvents />} />
+        <Route path="/admin/create-competition" element={<AdminEvents />} />
+        <Route path="/admin/workshops" element={<AdminEvents />} />
       </Routes>
       {!isAdmin && <Footer />}
     </>

@@ -221,7 +221,7 @@ const AdminCompetition = () => {
           </Link>
 
           <Link
-            to="/"
+            to="/admin/workshops"
             className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all duration-200 active:scale-95"
           >
             <span className="material-symbols-outlined">theater_comedy</span>
