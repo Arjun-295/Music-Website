@@ -1,171 +1,86 @@
-import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getEvent } from '../api/events';
+import NotFound from './NotFound';
 
 const CompetitionDetails = () => {
+  const { id } = useParams();
+  const competitionId = id || 'competition-1';
+  const [event, setEvent] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
   useEffect(() => {
-    const observerOptions = { threshold: 0.1 };
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('opacity-100', 'translate-y-0');
-          entry.target.classList.remove('opacity-0', 'translate-y-8');
-        }
+    let active = true;
+    getEvent(competitionId)
+      .then((result) => {
+        if (active) setEvent(result);
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
       });
-    }, observerOptions);
 
-    document.querySelectorAll('.animate-on-scroll').forEach(el => {
-      el.classList.add('transition-all', 'duration-700', 'opacity-0', 'translate-y-8');
-      observer.observe(el);
-    });
+    return () => {
+      active = false;
+    };
+  }, [competitionId]);
 
-    return () => observer.disconnect();
-  }, []);
+  if (isLoading) return <main className="min-h-screen pt-32 text-center" role="status">Loading competition...</main>;
+  if (loadError) return <main className="min-h-screen pt-32 text-center text-red-700" role="alert">{loadError}</main>;
+  if (!event || event.type !== 'competition') return <NotFound />;
+
+  const details = event.details || {};
+  const date = event.dates?.label || event.dates?.startDate;
 
   return (
-    <div className="bg-background text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container">
-      {/* TopNavBar */}
-      
-      <main className="pt-20">
-        {/* Hero Section */}
-        <section className="relative h-[450px] flex items-end overflow-hidden bg-[#241a15]">
-          <div className="absolute inset-0 opacity-40 mix-blend-overlay">
-            <div className="w-full h-full bg-[url('https://www.transparenttextures.com/patterns/dark-wood.png')]"></div>
-          </div>
-          <div className="max-w-container-max mx-auto w-full px-6 md:px-margin-desktop pb-16 relative z-10">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
-              <div className="max-w-2xl">
-                <span className="text-tertiary-fixed font-label text-sm uppercase tracking-[0.2em] mb-4 block">Musical Mastery</span>
-                <h1 className="font-display text-4xl md:text-6xl text-white leading-tight mb-6">Classroom Series with T.M. Krishna</h1>
-                <div className="h-1 w-24 bg-tertiary-fixed rounded-full"></div>
-              </div>
-              <div className="bg-surface/10 glass-nav border border-white/10 p-6 rounded-xl text-white">
-                <div className="flex items-center gap-3 mb-2">
-                  <span className="material-symbols-outlined text-tertiary-fixed">event</span>
-                  <p className="font-label text-lg">June 20 &amp; 21, 2026</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-tertiary-fixed">schedule</span>
-                  <p className="font-label text-lg">8:00 to 10:00 PM IST</p>
-                </div>
-              </div>
+    <main className="bg-surface text-on-surface min-h-screen pt-20">
+      <section className="relative min-h-[360px] flex items-end overflow-hidden bg-[#241a15]">
+        {event.bannerImage && <img src={event.bannerImage} alt={details.imageAlt || event.title} className="absolute inset-0 w-full h-full object-cover opacity-30" />}
+        <div className="relative z-10 max-w-container-max mx-auto w-full px-6 md:px-margin-desktop py-12 text-white">
+          <nav className="flex items-center gap-2 text-sm text-white/70 mb-6">
+            <Link to="/" className="hover:text-white">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/competitions" className="hover:text-white">Competitions</Link>
+          </nav>
+          {event.category && <p className="text-tertiary-fixed uppercase tracking-widest text-sm mb-3">{event.category}</p>}
+          <h1 className="font-display text-4xl md:text-6xl leading-tight">{event.title}</h1>
+          {(date || event.dates?.time) && <p className="mt-4 text-white/80">{[date, event.dates?.time].filter(Boolean).join(' · ')}</p>}
+        </div>
+      </section>
+
+      <section className="max-w-container-max mx-auto px-6 md:px-margin-desktop py-12 md:py-20 grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <div className="lg:col-span-2 space-y-8">
+          {event.description && <section><h2 className="font-display text-2xl text-primary mb-3">About this competition</h2><p className="leading-relaxed text-on-surface-variant whitespace-pre-line">{event.description}</p></section>}
+          {(event.venue || event.mode || details.participationMode || details.ageGroup || details.prizeDetails) && (
+            <section className="bg-warm-cream rounded-2xl p-6 border border-outline-variant/30">
+              <h2 className="font-display text-2xl mb-5">Event details</h2>
+              <dl className="grid sm:grid-cols-2 gap-5">
+                {event.venue && <div><dt className="text-sm text-on-surface-variant">Venue</dt><dd className="font-semibold">{event.venue}</dd></div>}
+                {event.mode && <div><dt className="text-sm text-on-surface-variant">Format</dt><dd className="font-semibold">{event.mode}</dd></div>}
+                {details.participationMode && <div><dt className="text-sm text-on-surface-variant">Participation</dt><dd className="font-semibold">{details.participationMode}</dd></div>}
+                {details.ageGroup && <div><dt className="text-sm text-on-surface-variant">Age group</dt><dd className="font-semibold">{details.ageGroup}</dd></div>}
+                {details.prizeDetails && <div className="sm:col-span-2"><dt className="text-sm text-on-surface-variant">Prize details</dt><dd className="font-semibold whitespace-pre-line">{details.prizeDetails}</dd></div>}
+              </dl>
+            </section>
+          )}
+        </div>
+
+        <aside className="space-y-5">
+          {(date || event.dates?.time || (event.fee?.amount != null && event.fee.amount !== '') || event.venue) && (
+            <div className="bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-sm space-y-4">
+              {date && <p><span className="block text-xs text-on-surface-variant">Date</span><strong>{date}</strong></p>}
+              {event.dates?.time && <p><span className="block text-xs text-on-surface-variant">Time</span><strong>{event.dates.time}</strong></p>}
+              {event.venue && <p><span className="block text-xs text-on-surface-variant">Venue</span><strong>{event.venue}</strong></p>}
+              {event.fee?.amount !== '' && event.fee?.amount != null && <p><span className="block text-xs text-on-surface-variant">Fee</span><strong>{event.fee.amount} {event.fee.currency}</strong></p>}
             </div>
-          </div>
-        </section>
-
-        {/* Content Section */}
-        <section className="bg-surface py-section-gap-mobile md:py-24">
-          <div className="max-w-container-max mx-auto px-6 md:px-margin-desktop">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-              {/* Left Content */}
-              <div className="lg:col-span-8">
-                <div className="prose prose-lg max-w-none">
-                  <p className="font-body text-body-lg text-cocoa-text leading-relaxed mb-8">
-                    Presenting the third edition of the Classroom Series. Over the past few years, I have been sharing audio recordings from my classroom on my YouTube channel. In response to this initiative, a few people have asked for specific compositions. Some of these are complex and large compositions that require a lot more time and effort to learn.
-                  </p>
-                  <p className="font-body text-body-md text-on-surface-variant leading-relaxed mb-12">
-                    Hence, every few months I have been conducting a LIVE classroom session where 1-2 such magnus-opus compositions are taught by me. This is the first session for 2026, please find the details below:
-                  </p>
-                  
-                  <div className="flex items-center justify-center gap-3 my-12">
-                    <div className="h-px bg-[#D4B483] flex-grow"></div>
-                    <div className="w-2 h-2 bg-[#D4B483] rotate-45"></div>
-                    <div className="h-px bg-[#D4B483] flex-grow"></div>
-                  </div>
-
-                  <div className="space-y-12 animate-on-scroll-container">
-                    <div className="animate-on-scroll">
-                      <h2 className="font-display text-3xl text-primary mb-6">Session #3 Details</h2>
-                      <ul className="space-y-4">
-                        <li className="flex items-start gap-4">
-                          <span className="material-symbols-outlined text-primary mt-1">library_music</span>
-                          <div>
-                            <p className="font-label font-bold text-on-surface uppercase tracking-wide">Compositions to be Taught</p>
-                            <ul className="list-disc list-inside mt-2 text-on-surface-variant space-y-1">
-                              <li>devi ni pada sarasamule dikku - kambhoji - adi - shyama shastri</li>
-                              <li>devi sri tulasamma - mayamalavagowla - adi - tyagaraja</li>
-                            </ul>
-                          </div>
-                        </li>
-                        <li className="flex items-start gap-4">
-                          <span className="material-symbols-outlined text-primary mt-1">location_on</span>
-                          <div>
-                            <p className="font-label font-bold text-on-surface uppercase tracking-wide">Venue &amp; Format</p>
-                            <p className="text-on-surface-variant mt-1">Chennai-based participants can attend in-person. Limited seating available. Online via Zoom for global participants.</p>
-                          </div>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-8 animate-on-scroll">
-                      <div className="bg-warm-cream p-8 rounded-xl border border-outline-variant/30">
-                        <h3 className="font-display text-2xl text-tertiary mb-4">Eligibility</h3>
-                        <ul className="space-y-3">
-                          <li className="flex items-center gap-3 text-on-surface-variant">
-                            <span className="material-symbols-outlined text-tertiary scale-75">check_circle</span>
-                            Age: 13+ years
-                          </li>
-                          <li className="flex items-center gap-3 text-on-surface-variant">
-                            <span className="material-symbols-outlined text-tertiary scale-75">check_circle</span>
-                            Must have learnt at least 20 Kirtanas
-                          </li>
-                        </ul>
-                      </div>
-                      <div className="bg-secondary-container/30 p-8 rounded-xl border border-misty-sky">
-                        <h3 className="font-display text-2xl text-secondary mb-4">Session Fee</h3>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-4xl font-display font-bold text-on-secondary-container">2000</span>
-                          <span className="text-xl font-label text-secondary">INR</span>
-                        </div>
-                        <p className="text-sm text-secondary mt-2">Per participant inclusive of materials</p>
-                      </div>
-                    </div>
-
-                    <div className="bg-surface-container-low p-8 rounded-xl border-l-4 border-primary animate-on-scroll">
-                      <h3 className="font-label font-bold text-on-surface uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <span className="material-symbols-outlined">info</span> Please Note
-                      </h3>
-                      <ul className="space-y-4 text-sm text-on-surface-variant">
-                        <li className="flex gap-3"><span className="text-primary">•</span> During registration, you will be required to log in to your email account to complete the process.</li>
-                        <li className="flex gap-3"><span className="text-primary">•</span> Please note that payments made towards confirmed registrations are non-refundable.</li>
-                        <li className="flex gap-3"><span className="text-primary">•</span> If you would like to avail financial assistance for this session, please indicate the same in the registration form.</li>
-                        <li className="flex gap-3"><span className="text-primary">•</span> For any further queries, please contact tmkrishnaofficial@gmail.com or +91 95001 33814.</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Sidebar / Action Card */}
-              <div className="lg:col-span-4">
-                <div className="sticky top-32 space-y-8">
-                  <div className="bg-white p-8 rounded-xl shadow-[0_32px_64px_-12px_rgba(100,84,78,0.08)] border border-outline-variant/20">
-                    <div className="text-center mb-8">
-                      <p className="text-primary font-label text-sm font-bold uppercase tracking-widest mb-2">Registration Open</p>
-                      <h4 className="font-display text-2xl text-on-surface">Secure Your Seat</h4>
-                    </div>
-                    <Link to="/checkout" className="w-full bg-primary text-on-primary py-4 rounded-xl font-label font-bold text-lg hover:bg-rosewood hover:shadow-lg hover:-translate-y-1 transition-all duration-300 active:scale-95 mb-6 block text-center">
-                      Register Now
-                    </Link>
-                    <div className="flex items-center justify-center gap-2 text-on-surface-variant text-sm">
-                      <span className="material-symbols-outlined text-sm">lock</span>
-                      <span>Secure Payment Gateway</span>
-                    </div>
-                  </div>
-                  <div className="rounded-xl overflow-hidden shadow-sm relative group">
-                    <img alt="Musical Ambience" className="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACPMrH4j25S4zPNvbeakp99STswK8JiAGtGBAXei2Zq4ge8YlOK7tJqGhfSY4FxqD292K_wdm36HA8L6hWeVkoANUSX9-Uza3j6URhH1iRklzwNg7pjCFZkX_Bhc1oHSoBAAe3K-zMJW9zpg6o-M1lE9rwBxe6z2KKsno57B1SLg9UaNE51tPhIx3oylGSCDEqGEgqW-06uKMa2jWXPH7XFSdxeaXb987FzhVUa_a3Jaz7mrYnKDCxG3MLGjlWA9IQKX1fHKDucAZr" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-                      <p className="text-white font-display italic text-lg leading-snug">"Learning is an intimate journey of the soul through sound."</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-          </div>
+          )}
+          {event.formUrl && <a href={event.formUrl} target="_blank" rel="noreferrer" className="block text-center bg-primary text-on-primary py-4 rounded-xl font-bold hover:opacity-90">Register via Google Form</a>}
+        </aside>
+      </section>
+    </main>
   );
 };
 

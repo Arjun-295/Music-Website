@@ -59,7 +59,7 @@ const AboutUs = () => {
         </section>
 
         {/* Our Story & Mission Section */}
-        <section className="py-20 px-6 max-w-container-max mx-auto">
+        <section className="py-2 px-6 max-w-container-max mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             <div className="relative animate-on-scroll">
               <div className="absolute -left-4 -top-4 w-full h-full bg-surface-container-highest rounded-2xl z-0"></div>
@@ -91,12 +91,12 @@ const AboutUs = () => {
           </div>
         </section>
 
-        <div className="flex justify-center opacity-40 py-10">
+        <div className="flex justify-center opacity-40 py-1">
           <div className="swaralaya-separator-alt w-64"></div>
         </div>
 
         {/* Core Values Section */}
-        <section className="py-20 bg-warm-cream/30">
+        <section className="py-2 bg-warm-cream/30">
           <div className="max-w-container-max mx-auto px-6">
             <div className="text-center mb-16 animate-on-scroll">
               <h2 className="font-display text-3xl md:text-4xl text-primary mb-4">Core Values</h2>
@@ -122,8 +122,8 @@ const AboutUs = () => {
         </section>
 
         {/* Faculty Section */}
-        <section className="py-20 px-6 max-w-container-max mx-auto">
-          <div className="text-center mb-16 animate-on-scroll">
+        <section className="pt-10 pb-2 px-6 max-w-container-max mx-auto">
+          <div className="text-center mb-6 animate-on-scroll">
             <h2 className="font-display text-3xl md:text-4xl text-primary mb-4">Our Esteemed Gurus</h2>
             <p className="text-on-surface-variant max-w-xl mx-auto">Learn from accomplished artists who bring decades of stage experience and profound knowledge to the classroom.</p>
           </div>

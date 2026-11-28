@@ -70,7 +70,7 @@ const RegistrationSuccess = () => {
 
           {/* Actions */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/dashboard" className="bg-primary text-on-primary px-10 py-4 rounded-2xl font-label font-semibold text-label-md tracking-wider hover:bg-on-primary-container transition-all transform hover:-translate-y-1 shadow-lg shadow-primary-container/40 flex items-center justify-center gap-2">
+            <Link to="/" className="bg-primary text-on-primary px-10 py-4 rounded-2xl font-label font-semibold text-label-md tracking-wider hover:bg-on-primary-container transition-all transform hover:-translate-y-1 shadow-lg shadow-primary-container/40 flex items-center justify-center gap-2">
               View My Dashboard
               <span className="material-symbols-outlined text-[18px]">dashboard</span>
             </Link>

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
+
   return (
     <footer id="footer" className="bg-gradient-to-b from-surface-container to-primary-container dark:from-surface-container-highest dark:to-primary-container w-full rounded-t-[40px] mt-section-gap border-t border-outline-variant/30">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter px-6 md:px-margin-desktop py-16 max-w-container-max mx-auto">
@@ -51,7 +53,7 @@ const Footer = () => {
       </div>
       <div className="border-t border-outline-variant/10 py-8 px-margin-desktop text-center">
         <p className="font-caption text-caption text-on-secondary-fixed-variant/60">
-          © 2024 Mata Sangeeta Vidyalaya. All rights reserved. Designed for Carnatic Serenity.
+          © {currentYear} Mata Sangeeta Vidyalaya. All rights reserved. Designed for Carnatic Serenity.
         </p>
       </div>
     </footer>

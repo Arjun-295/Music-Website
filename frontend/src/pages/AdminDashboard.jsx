@@ -226,7 +226,7 @@ const AdminDashboard = () => {
           </Link>
 
           <Link
-            to="/admin"
+            to="/admin/events"
             className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all duration-200 active:scale-95"
           >
             <span className="material-symbols-outlined">event</span>
@@ -345,7 +345,7 @@ const AdminDashboard = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              to="/admin"
+              to="/admin/create-event"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:opacity-95 text-on-primary text-xs font-semibold shadow-sm transition-all"
             >
               <span className="material-symbols-outlined text-[17px]">add</span>

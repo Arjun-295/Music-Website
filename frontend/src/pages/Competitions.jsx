@@ -1,141 +1,14 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-
-const competitionsData = [
-  {
-    id: 1,
-    title: 'Carnatic Vocal Excellence Contest',
-    venue: 'Mata Sangeetha Vidhyalaya, Main Hall',
-    location: 'Physical Event',
-    status: 'Live',
-    statusBadge: 'Live',
-    statusBadgeClass: 'bg-primary text-on-primary',
-    timeInfo: 'Ends in 2 days',
-    date: '2026-10-20',
-    dateFormatted: 'Oct 20, 2026',
-    mode: 'Offline',
-    participation: 'Individual Participation',
-    participationIcon: 'group',
-    category: 'Vocal',
-    level: 'Senior Category',
-    posted: 'Posted 2 days ago',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD0E22O1lV3Zi_AFC89QiFNZpJECugfXATmFeBd9W0vrN50fuBujYr7va-BfPP1T1Hspi-QmgVrkqmofpKBOqNQumBF77xd2UYiw-Mi0tST_NxGPWy02qIp2e0vcfEjYZbQSR1BrLiJkcKO23MmDVTXu8EaF99f8zb1cNNE7OI_sUwb3yOjmOpSiSxYLe3RIV7hWZOpPWCIclQx5hfkfko4X35UsoEvTJyECBn6wbmzkTtxpmR_oKIkvKeuLpw1AslF_z1AmQqEodWq',
-    alt: 'Vocal Contest',
-    description: 'A senior-level vocal competition focusing on Manodharma, sruti purity, and intricate Ragam-Tanam-Pallavi renditions.'
-  },
-  {
-    id: 2,
-    title: 'Veena Recital Competition',
-    venue: 'Online Global Auditions',
-    location: 'Online',
-    status: 'Upcoming',
-    statusBadge: 'Upcoming',
-    statusBadgeClass: 'bg-blush-pink text-on-primary-container',
-    timeInfo: 'Starts Oct 12, 2026',
-    date: '2026-10-12',
-    dateFormatted: 'Oct 12, 2026',
-    mode: 'Online',
-    participation: 'Solo Instrumental',
-    participationIcon: 'person',
-    category: 'Veena',
-    level: 'Open Age',
-    posted: 'Registration open',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAkJ7x4yBzRtJVRbnlhhWhCZFe9VNrv0Qvm0JruOXqSUR_yzAf61K_Z6hpP9eJflAR93dY67-moHp6CCxAkj9fwonc2a2ko7-IIhukQQ5ojOIIUGkwvsU8TfXMNlpMOFqUCpVZ_cKs4nXLMwLuVKF_Xn6jJ-djnnaSAxR1gFW1NXUDnEAv0KikAIJPFcBJk8B-QzsLYkARUoZoUp7C29iEs6jOlEBMZ7qGZKWI98MQVAKIFybFgUr-cfO7tUxjbermdBC-AexBYTqjc',
-    alt: 'Veena Competition',
-    description: 'Celebrating the celestial Saraswati Veena. Open to solo instrumentalists with evaluations on meettu gamakas and raga delineation.'
-  },
-  {
-    id: 3,
-    title: 'Junior Violin Festival',
-    venue: 'Chennai Academy of Arts',
-    location: 'Chennai',
-    status: 'Upcoming',
-    statusBadge: 'Upcoming',
-    statusBadgeClass: 'bg-blush-pink text-on-primary-container',
-    timeInfo: 'Starts Nov 05, 2026',
-    date: '2026-11-05',
-    dateFormatted: 'Nov 05, 2026',
-    mode: 'Offline',
-    participation: 'Junior Category (Under 15)',
-    participationIcon: 'face_6',
-    category: 'Violin',
-    level: 'Folk & Classical',
-    posted: 'Opening soon',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAlGbfcbqp6TmjIBsZ7r_7iUffwKrwNUzdbRrq_7a0Q1YF4aWJvZwAHdF5Oqcd1dz1-ZfO7zc3IRx6zcyRHq2hxN9m_Sio1LCwW6AqcfOQqXmpVOy0K5NfgfLzFVWjeWkNdWSgfT4C5_VnP9OPkcj6fi8Q4Su4yz7YZwXjmBePkk2r2t8PJM27Yoac_Ox9nkl-MpEcc6UYrT4aVJRF8NHRCpAVQ66aG7DPmzzkhRCe-zh9fsQFRay3yAakNtDnFCrvvxOLqfNQyyFzY',
-    alt: 'Violin Festival',
-    description: 'A platform for aspiring junior violinists to showcase bow control, fingering dexterity, and soulful gamakas.'
-  },
-  {
-    id: 4,
-    title: 'Swaralaya Mridangam & Laya Trophy',
-    venue: 'Swaralaya Sabha Hall, Chennai',
-    location: 'Physical Event',
-    status: 'Completed',
-    statusBadge: 'Completed',
-    statusBadgeClass: 'bg-surface-variant text-on-surface-variant',
-    timeInfo: 'Concluded Sep 15, 2026',
-    date: '2026-09-15',
-    dateFormatted: 'Sep 15, 2026',
-    mode: 'Offline',
-    participation: 'Solo & Accompaniment',
-    participationIcon: 'music_note',
-    category: 'Percussion',
-    level: 'All Age Groups',
-    posted: 'Results declared',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDCiPRW-5ciKbx6JWrpRxnIOGuXzOOIcJ7fY403nIQ7DuRSZfMR-Jx8X0cv5tnn3U9SbAgGIyrgwbN-EC9rseF5MYEJDhBNNZxIn2WGLMD2Gq-RVLNJQV4hwEz7R_z-BrnMHUG0vEsNKMGNI_G_8jxCASHOwY16Ry11Hg9k0E_kK6ujfdoai1Zgch6hpdtVRnvQhNHaP7AV7RFmyikqFJuJnUddsILdB258tgn3ZkFh_LKRS3FGfvy1NfhOg0J4Eyv8vx8b4tv14Yjc',
-    alt: 'Mridangam Trophy',
-    description: 'Annual percussion championship judging nadai bedhams, sollukattu pronunciation, and rhythmic mastery across multiple talas.'
-  },
-  {
-    id: 5,
-    title: 'Global Carnatic Youth Vocal Championship',
-    venue: 'Virtual Auditorium (Zoom Live)',
-    location: 'Online',
-    status: 'Upcoming',
-    statusBadge: 'Upcoming',
-    statusBadgeClass: 'bg-blush-pink text-on-primary-container',
-    timeInfo: 'Starts Dec 10, 2026',
-    date: '2026-12-10',
-    dateFormatted: 'Dec 10, 2026',
-    mode: 'Online',
-    participation: 'Youth Under 21',
-    participationIcon: 'person',
-    category: 'Vocal',
-    level: 'Youth Category',
-    posted: 'Registrations open',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCefIQUtw9FbiyHHnAaok5rD2v01Zn6tfqkQULdbcWMGQKPS1cJ42hAvrzdanwKfI7Uj8nUrvzggWGZHqNVpfXmQq-Vn4fTZMcOhfYH7inB2j9I5rtOgPLvYVAhUbuEFIF3oZ9LcJECGANEyXWv1aij67veofc9DafEjIvhGGKOPJQiMfeDlo2q6-gglpNrF7aQpoMqd1KQa8uzphXx86XzJD4zhRo27RdygAlsmc0W0l-WNlB6lSWdEWyhyDyFBAUD7yiZCEp8PXOu',
-    alt: 'Youth Vocal Championship',
-    description: 'Worldwide digital championship inviting young vocalists to interpret saint-poet compositions with traditional authenticity.'
-  },
-  {
-    id: 6,
-    title: 'All India Flute & Veena Harmony Contest',
-    venue: 'Online Grand Finale',
-    location: 'Online',
-    status: 'Completed',
-    statusBadge: 'Completed',
-    statusBadgeClass: 'bg-surface-variant text-on-surface-variant',
-    timeInfo: 'Concluded Aug 20, 2026',
-    date: '2026-08-20',
-    dateFormatted: 'Aug 20, 2026',
-    mode: 'Online',
-    participation: 'Solo Instrumental',
-    participationIcon: 'headset_mic',
-    category: 'Veena',
-    level: 'Intermediate & Advanced',
-    posted: 'Archives available',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuALxXFc7ZGovZ14J7qwOwA8LyCRozM3car2CiKCIiKzu9_r-qVZvnLTGICgU0lq37TB2CkSFaupEMUF1Jgm7eP39-XUVfEfAwjlTO2Gm6F3nD_Jry20zIJUzjYQgdaAmCVJOCJtkiw7IVOiq9pp3SIXAx0lKtLIt-KTJl6KnZbkMWPg_THzYwWDkGyQK3gpIeEGEaj0sUJAeLevs9y7Cw6kVLWKRdUt9GjbsLM7tElEy03TslC_RobDXL_xzd0AL1qGx5ehMn_CdRfV',
-    alt: 'Instrumental Contest',
-    description: 'National contest honoring delicate gamaka embellishments, breath control, and swara prastara on Veena and Flute.'
-  }
-];
+import { listEvents } from '../api/events';
 
 const CATEGORIES = ['All', 'Vocal', 'Veena', 'Violin', 'Percussion'];
-const STATUSES = ['All', 'Upcoming', 'Completed', 'Live'];
 const MODES = ['All', 'Online', 'Offline'];
 
 const Competitions = () => {
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [competitionEvents, setCompetitionEvents] = useState([]);
+  const [loadError, setLoadError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [modeFilter, setModeFilter] = useState('All');
   const [dateFilter, setDateFilter] = useState('');
@@ -143,6 +16,24 @@ const Competitions = () => {
   const [favorites, setFavorites] = useState({});
   const [toastMessage, setToastMessage] = useState('');
   const [visibleCount, setVisibleCount] = useState(6);
+
+  useEffect(() => {
+    let active = true;
+    listEvents()
+      .then((events) => {
+        if (active) setCompetitionEvents(events.filter((event) => event.type === 'competition' && !event.details?.homeOnly && !String(event.id).startsWith('home-')));
+      })
+      .catch((error) => {
+        if (active) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Toggle favorite
   const toggleFavorite = (e, id) => {
@@ -158,7 +49,7 @@ const Competitions = () => {
   const handleShare = (e, comp) => {
     e.preventDefault();
     e.stopPropagation();
-    const shareUrl = window.location.origin + '/competition-details';
+    const shareUrl = `${window.location.origin}/competition-details/${comp.id}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).then(() => {
         setToastMessage(`Link to "${comp.title}" copied!`);
@@ -175,7 +66,6 @@ const Competitions = () => {
 
   // Clear all filters
   const handleClearFilters = () => {
-    setStatusFilter('All');
     setCategoryFilter('All');
     setModeFilter('All');
     setDateFilter('');
@@ -183,39 +73,37 @@ const Competitions = () => {
 
   // Calculate active filter count
   const activeFilterCount =
-    (statusFilter !== 'All' ? 1 : 0) +
     (categoryFilter !== 'All' ? 1 : 0) +
     (modeFilter !== 'All' ? 1 : 0) +
     (dateFilter ? 1 : 0);
 
   // Combined filtering logic
   const filteredCompetitions = useMemo(() => {
-    return competitionsData.filter((item) => {
-      // 1. Status Filter: supports 'All', 'Upcoming', 'Completed', 'Live' (and 'Closed' as completed)
-      const matchesStatus = (() => {
-        if (statusFilter === 'All') return true;
-        const target = statusFilter.toLowerCase();
-        const itemStatus = item.status.toLowerCase();
-        if (target === 'completed' || target === 'closed') {
-          return itemStatus === 'completed' || itemStatus === 'closed';
-        }
-        return itemStatus === target;
-      })();
-
-      // 2. Category Filter: 'All', 'Vocal', 'Veena', 'Violin', 'Percussion'
+    return competitionEvents.map((event) => ({
+      ...event,
+      date: event.dates?.startDate || '',
+      dateFormatted: event.dates?.label || event.dates?.startDate || '',
+      posted: event.details?.posted || '',
+      participation: event.details?.participation || '',
+      participationIcon: event.details?.participationIcon || '',
+      level: event.details?.level || '',
+      image: event.bannerImage || '',
+      alt: event.details?.imageAlt || event.title
+    })).filter((item) => {
+      // 1. Category Filter: 'All', 'Vocal', 'Veena', 'Violin', 'Percussion'
       const matchesCategory =
         categoryFilter === 'All' ||
         item.category.toLowerCase() === categoryFilter.toLowerCase();
 
-      // 3. Mode Filter: 'All', 'Online', 'Offline'
+      // 2. Mode Filter: 'All', 'Online', 'Offline'
       const matchesMode =
         modeFilter === 'All' ||
         item.mode.toLowerCase() === modeFilter.toLowerCase();
 
-      // 4. Date Filter: matches exact date or matches if no date selected
+      // 3. Date Filter: matches exact date or matches if no date selected
       const matchesDate = !dateFilter || item.date === dateFilter;
 
-      return matchesStatus && matchesCategory && matchesMode && matchesDate;
+      return matchesCategory && matchesMode && matchesDate;
     }).sort((a, b) => {
       if (sortBy === 'newest') {
         return new Date(b.date) - new Date(a.date);
@@ -226,7 +114,7 @@ const Competitions = () => {
       }
       return 0;
     });
-  }, [statusFilter, categoryFilter, modeFilter, dateFilter, sortBy]);
+  }, [competitionEvents, categoryFilter, modeFilter, dateFilter, sortBy]);
 
   const displayedCompetitions = filteredCompetitions.slice(0, visibleCount);
 
@@ -266,29 +154,6 @@ const Competitions = () => {
                 }`}>
                   {activeFilterCount}
                 </span>
-              </div>
-
-              <div className="h-5 w-px bg-outline-variant/40 mx-1 hidden sm:block"></div>
-
-              {/* Status Buttons (Upcoming / Completed / Live / All) */}
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Status Filter">
-                {STATUSES.map((status) => {
-                  const isSelected = statusFilter === status;
-                  return (
-                    <button
-                      key={status}
-                      id={`filter-status-${status.toLowerCase()}`}
-                      onClick={() => setStatusFilter(status)}
-                      className={`cursor-pointer px-4 py-2 rounded-xl border transition-all text-xs font-medium ${
-                        isSelected
-                          ? 'border-primary bg-primary text-on-primary font-semibold shadow-sm'
-                          : 'border-outline-variant/60 bg-surface hover:border-primary text-cocoa-text hover:bg-surface-container-low'
-                      }`}
-                    >
-                      {status}
-                    </button>
-                  );
-                })}
               </div>
 
               {/* Clear Filters Button */}
@@ -408,19 +273,6 @@ const Competitions = () => {
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant/30">
               <span className="text-xs text-on-surface-variant font-medium">Active Filters:</span>
 
-              {statusFilter !== 'All' && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface border border-outline-variant text-[11px] font-medium text-cocoa-text">
-                  Status: <strong className="font-semibold">{statusFilter}</strong>
-                  <button
-                    onClick={() => setStatusFilter('All')}
-                    className="hover:text-error ml-0.5 cursor-pointer"
-                    aria-label="Remove status filter"
-                  >
-                    <span className="material-symbols-outlined text-xs">close</span>
-                  </button>
-                </span>
-              )}
-
               {categoryFilter !== 'All' && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface border border-outline-variant text-[11px] font-medium text-cocoa-text">
                   Category: <strong className="font-semibold">{categoryFilter}</strong>
@@ -470,6 +322,9 @@ const Competitions = () => {
           )}
         </div>
 
+        {loadError && <p role="alert" className="mb-6 text-sm text-red-700">{loadError}</p>}
+        {isLoading && <p role="status" className="mb-6 text-sm text-on-surface-variant">Loading competitions...</p>}
+
         {/* Results Counter */}
         <div className="flex items-center justify-between mb-6">
           <p className="text-xs text-on-surface-variant font-medium">
@@ -480,7 +335,7 @@ const Competitions = () => {
         </div>
 
         {/* Empty State */}
-        {filteredCompetitions.length === 0 && (
+        {filteredCompetitions.length === 0 && !isLoading && !loadError && (
           <div className="bg-warm-cream rounded-2xl p-12 text-center border border-dashed border-outline-variant/60 my-6 shadow-sm">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
               <span className="material-symbols-outlined text-3xl">event_busy</span>
@@ -491,7 +346,6 @@ const Competitions = () => {
             <p className="text-on-surface-variant text-sm max-w-md mx-auto mb-6">
               We couldn't find any competitions matching your selected filter combination (
               {categoryFilter !== 'All' && `Category: ${categoryFilter}, `}
-              {statusFilter !== 'All' && `Status: ${statusFilter}, `}
               {modeFilter !== 'All' && `Mode: ${modeFilter}, `}
               {dateFilter && `Date: ${dateFilter}`}
               ). Try clearing or adjusting your filters.
@@ -515,28 +369,20 @@ const Competitions = () => {
             return (
               <Link
                 key={comp.id}
-                to="/competition-details"
+                to={`/competition-details/${comp.id}`}
                 className="bg-warm-cream rounded-2xl p-6 md:p-8 flex flex-col md:flex-row justify-between items-start gap-6 border border-outline-variant/30 shadow-sm hover:shadow-md transition-all group block text-inherit no-underline"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-4">
-                    <span
-                      className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase ${comp.statusBadgeClass}`}
-                    >
-                      {comp.statusBadge}
-                    </span>
-                    <span className="text-xs text-on-surface-variant font-medium">
-                      {comp.timeInfo}
-                    </span>
-                    <span className="text-xs text-on-surface-variant/70 font-medium ml-auto hidden sm:inline-block">
+                    {comp.dateFormatted && <span className="text-xs text-on-surface-variant/70 font-medium ml-auto hidden sm:inline-block">
                       Date: {comp.dateFormatted}
-                    </span>
+                    </span>}
                   </div>
 
                   <h2 className="font-display text-2xl md:text-3xl font-bold text-cocoa-text mb-2 group-hover:text-primary transition-colors">
                     {comp.title}
                   </h2>
-                  <p className="text-on-surface-variant mb-4 font-medium">{comp.venue}</p>
+                  {comp.venue && <p className="text-on-surface-variant mb-4 font-medium">{comp.venue}</p>}
 
                   <p className="text-charcoal-text text-sm mb-6 leading-relaxed line-clamp-2">
                     {comp.description}
@@ -544,10 +390,8 @@ const Competitions = () => {
 
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6">
                     <div className="flex items-center gap-2 text-on-surface-variant">
-                      <span className="material-symbols-outlined text-lg">
-                        {comp.participationIcon}
-                      </span>
-                      <span className="text-sm">{comp.participation}</span>
+                      {comp.participationIcon && <span className="material-symbols-outlined text-lg">{comp.participationIcon}</span>}
+                      {comp.participation && <span className="text-sm">{comp.participation}</span>}
                     </div>
                     <div className="flex items-center gap-2 text-on-surface-variant">
                       <span className="material-symbols-outlined text-lg">
@@ -560,15 +404,15 @@ const Competitions = () => {
                   </div>
 
                   <div className="flex flex-wrap gap-2 mb-8">
-                    <span className="px-3 py-1 bg-misty-sky text-on-secondary-container text-xs font-semibold rounded-lg">
+                    {comp.category && <span className="px-3 py-1 bg-misty-sky text-on-secondary-container text-xs font-semibold rounded-lg">
                       {comp.category}
-                    </span>
-                    <span className="px-3 py-1 bg-misty-sky text-on-secondary-container text-xs font-semibold rounded-lg">
+                    </span>}
+                    {comp.level && <span className="px-3 py-1 bg-misty-sky text-on-secondary-container text-xs font-semibold rounded-lg">
                       {comp.level}
-                    </span>
-                    <span className="px-3 py-1 bg-blush-pink/60 text-on-primary-container text-xs font-semibold rounded-lg">
+                    </span>}
+                    {comp.mode && <span className="px-3 py-1 bg-blush-pink/60 text-on-primary-container text-xs font-semibold rounded-lg">
                       {comp.mode}
-                    </span>
+                    </span>}
                   </div>
 
                   <div className="flex items-center justify-between pt-6 border-t border-outline-variant">
@@ -605,16 +449,16 @@ const Competitions = () => {
                   </div>
                 </div>
 
-                <div className="w-full md:w-48 h-48 rounded-xl overflow-hidden flex-shrink-0 relative">
+                {comp.image && <div className="w-full md:w-48 h-48 rounded-xl overflow-hidden flex-shrink-0 relative">
                   <img
                     alt={comp.alt}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src={comp.image}
                   />
-                  <span className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                  {comp.mode && <span className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded">
                     {comp.mode}
-                  </span>
-                </div>
+                  </span>}
+                </div>}
               </Link>
             );
           })}

@@ -1,5 +1,6 @@
-import { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useRef } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { createEvent, getEvent, updateEvent } from '../api/events';
 
 const EVENT_TYPES = [
   {
@@ -53,9 +54,15 @@ const TEMPLATES = [
 
 const AdminEvents = () => {
   const navigate = useNavigate();
+  const { id: eventId } = useParams();
   const fileInputRef = useRef(null);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [eventLoadResult, setEventLoadResult] = useState(null);
+  const isLoadingEvent = Boolean(eventId && eventLoadResult?.id !== eventId);
+  const eventLoadError = eventId && eventLoadResult?.id === eventId ? eventLoadResult.error : '';
+  const [isSaving, setIsSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   // Step 1: Event Type
   const [eventType, setEventType] = useState('competition');
@@ -63,23 +70,24 @@ const AdminEvents = () => {
 
   // Step 2: Basic Info
   const [eventName, setEventName] = useState('');
-  const [category, setCategory] = useState('Singing (Vocal)');
+  const [category, setCategory] = useState('');
   const [customCategory, setCustomCategory] = useState('');
   const [description, setDescription] = useState('');
   const [bannerPreview, setBannerPreview] = useState(null);
+  const [bannerImage, setBannerImage] = useState('');
 
   // Step 3: Schedule & Location
   const [eventDate, setEventDate] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [regDeadline, setRegDeadline] = useState('');
-  const [venueType, setVenueType] = useState('Online');
+  const [venueType, setVenueType] = useState('');
   const [venueLink, setVenueLink] = useState('');
 
   // Step 4: Participation & Type-Specific Details
-  const [participationMode, setParticipationMode] = useState('Solo');
+  const [participationMode, setParticipationMode] = useState('');
   const [customParticipationMode, setCustomParticipationMode] = useState('');
-  const [ageGroup, setAgeGroup] = useState('All Ages');
+  const [ageGroup, setAgeGroup] = useState('');
   const [customAgeGroup, setCustomAgeGroup] = useState('');
   const [registrationFee, setRegistrationFee] = useState('');
   const [maxParticipants, setMaxParticipants] = useState('');
@@ -87,8 +95,8 @@ const AdminEvents = () => {
 
   // Workshop-specific
   const [instructorDetails, setInstructorDetails] = useState('');
-  const [skillLevel, setSkillLevel] = useState('Beginner');
-  const [objectives, setObjectives] = useState(['Mastering Sarali Varisai in 3 speeds']);
+  const [skillLevel, setSkillLevel] = useState('');
+  const [objectives, setObjectives] = useState([]);
   const [newObjective, setNewObjective] = useState('');
 
   // Concert / Custom-specific
@@ -103,7 +111,7 @@ const AdminEvents = () => {
 
   // Toast & Autosave
   const [toast, setToast] = useState(null);
-  const [autosaveTime, setAutosaveTime] = useState('14:20 PM');
+  const [autosaveTime, setAutosaveTime] = useState('');
 
   const effectiveEventType =
     eventType === 'custom'
@@ -123,11 +131,92 @@ const AdminEvents = () => {
     setTimeout(() => setToast(null), 4000);
   };
 
+  useEffect(() => {
+    if (!eventId) return undefined;
+
+    let active = true;
+
+    getEvent(eventId)
+      .then((event) => {
+        if (!active) return;
+        if (!event) {
+          setEventLoadResult({ id: eventId, error: 'This event could not be found.' });
+          return;
+        }
+
+        const details = event.details || {};
+        const dateValue = event.dates?.startDate || '';
+        const mode = event.mode || '';
+        const supportedCategories = [
+          'Singing (Vocal)',
+          'Instrumental (Veena, Violin, Flute)',
+          'Percussion (Mridangam, Ghatam)',
+          'Group Band / Ensemble'
+        ];
+
+        setEventType(event.type || 'competition');
+        setCustomEventType(details.customEventType || '');
+        setEventName(event.title || '');
+        setCategory(
+          !event.category || supportedCategories.includes(event.category)
+            ? event.category || ''
+            : 'Custom...'
+        );
+        setCustomCategory(
+          !event.category || supportedCategories.includes(event.category)
+            ? ''
+            : event.category
+        );
+        setDescription(event.description || '');
+        setBannerImage(event.bannerImage || '');
+        setBannerPreview(event.bannerImage || null);
+        setEventDate(/^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? dateValue : '');
+        setStartTime(/^\d{2}:\d{2}$/.test(event.dates?.time || '') ? event.dates.time : '');
+        setEndTime(details.endTime || '');
+        setRegDeadline(details.registrationDeadline || '');
+        setVenueType(
+          mode === 'Online' || mode === 'Hybrid'
+            ? mode
+            : mode
+              ? 'Offline (On-premise)'
+              : ''
+        );
+        setVenueLink(event.venue || '');
+        setParticipationMode(details.participationMode || '');
+        setCustomParticipationMode(details.customParticipationMode || '');
+        setAgeGroup(details.ageGroup || '');
+        setCustomAgeGroup(details.customAgeGroup || '');
+        setRegistrationFee(event.fee?.amount === '' ? '' : String(event.fee?.amount ?? ''));
+        setMaxParticipants(event.capacity === null || event.capacity === '' ? '' : String(event.capacity));
+        setPrizeDetails(details.prizeDetails || '');
+        setInstructorDetails(details.instructorDetails || details.instructor || '');
+        setSkillLevel(details.skillLevel || '');
+        setObjectives(details.objectives || []);
+        setFeaturedArtists(details.featuredArtists || '');
+        setGoogleFormLink(event.formUrl || '');
+        setSelectedTemplate(details.selectedTemplate || 'classic');
+        setEventLoadResult({ id: eventId, error: '' });
+      })
+      .catch((error) => {
+        if (active) {
+          setEventLoadResult({
+            id: eventId,
+            error: error.message || 'Unable to load this event.'
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [eventId]);
+
   const handleImageUpload = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      setBannerImage('');
       setBannerPreview(URL.createObjectURL(file));
-      showToast(`Uploaded banner: ${file.name}`);
+      showToast(`Previewing ${file.name}; banner uploads are not saved in this prototype.`, 'info');
     }
   };
 
@@ -135,8 +224,9 @@ const AdminEvents = () => {
     e.preventDefault();
     const file = e.dataTransfer.files?.[0];
     if (file && file.type.startsWith('image/')) {
+      setBannerImage('');
       setBannerPreview(URL.createObjectURL(file));
-      showToast(`Uploaded banner: ${file.name}`);
+      showToast(`Previewing ${file.name}; banner uploads are not saved in this prototype.`, 'info');
     }
   };
 
@@ -150,37 +240,118 @@ const AdminEvents = () => {
     setObjectives((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSaveDraft = () => {
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setAutosaveTime(now);
-    showToast('Event draft successfully saved!', 'info');
-  };
-
-  const handlePublish = () => {
-    if (!eventName.trim()) {
-      showToast('Please enter an event name.', 'error');
-      return;
-    }
+  const handleSaveEvent = async () => {
+    const errors = {};
+    if (!eventName.trim()) errors.eventName = 'Enter an event name.';
     if (eventType === 'custom' && !customEventType.trim()) {
-      showToast('Please enter a custom event type.', 'error');
-      return;
+      errors.customEventType = 'Enter a custom event type.';
     }
     if (category === 'Custom...' && !customCategory.trim()) {
-      showToast('Please enter a custom category.', 'error');
-      return;
+      errors.customCategory = 'Enter a custom category.';
     }
     if (participationMode === 'Custom' && !customParticipationMode.trim()) {
-      showToast('Please enter a custom participation mode.', 'error');
-      return;
+      errors.customParticipationMode = 'Enter a custom participation mode.';
     }
     if (ageGroup === 'Custom...' && !customAgeGroup.trim()) {
-      showToast('Please enter a custom age group.', 'error');
+      errors.customAgeGroup = 'Enter a custom age group.';
+    }
+    if (registrationFee !== '' && (!Number.isFinite(Number(registrationFee)) || Number(registrationFee) < 0)) {
+      errors.registrationFee = 'Enter a fee of zero or more.';
+    }
+    if (maxParticipants !== '' && (!Number.isInteger(Number(maxParticipants)) || Number(maxParticipants) < 0)) {
+      errors.maxParticipants = 'Enter a whole number of zero or more.';
+    }
+    if (googleFormLink.trim()) {
+      try {
+        const url = new URL(googleFormLink);
+        if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+          errors.googleFormLink = 'Enter a valid http or https URL.';
+        }
+      } catch {
+        errors.googleFormLink = 'Enter a valid URL.';
+      }
+    }
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      showToast('Please fix the highlighted fields.', 'error');
       return;
     }
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setAutosaveTime(now);
-    showToast(`"${eventName}" (${effectiveEventType}) published successfully!`, 'success');
+
+    setIsSaving(true);
+    try {
+      const existing = eventId ? await getEvent(eventId) : null;
+      const event = {
+        type: eventType,
+        title: eventName.trim(),
+        category: effectiveCategory === 'Custom' ? '' : effectiveCategory,
+        mode: venueType === 'Offline (On-premise)' ? 'In-Person' : venueType,
+        dates: {
+          startDate: eventDate || existing?.dates?.startDate || '',
+          label: eventDate || existing?.dates?.label || '',
+          time: startTime || existing?.dates?.time || '',
+          duration: existing?.dates?.duration || ''
+        },
+        venue: venueLink.trim(),
+        fee: {
+          amount: registrationFee === '' ? '' : Number(registrationFee),
+          currency: registrationFee === '' ? '' : 'INR'
+        },
+        capacity: maxParticipants === '' ? null : Number(maxParticipants),
+        bannerImage,
+        formUrl: googleFormLink.trim(),
+        description: description.trim(),
+        details: {
+          ...(existing?.details || {}),
+          customEventType: eventType === 'custom' ? customEventType.trim() : '',
+          customCategory: category === 'Custom...' ? customCategory.trim() : '',
+          venueType,
+          registrationDeadline: regDeadline,
+          endTime,
+          participationMode: effectiveParticipationMode === 'Custom' ? customParticipationMode.trim() : effectiveParticipationMode,
+          customParticipationMode: participationMode === 'Custom' ? customParticipationMode.trim() : '',
+          ageGroup: effectiveAgeGroup === 'Custom' ? customAgeGroup.trim() : effectiveAgeGroup,
+          customAgeGroup: ageGroup === 'Custom...' ? customAgeGroup.trim() : '',
+          prizeDetails: eventType === 'competition' ? prizeDetails.trim() : '',
+          instructorDetails: eventType === 'workshop' ? instructorDetails.trim() : '',
+          skillLevel: eventType === 'workshop' ? skillLevel : '',
+          objectives: eventType === 'workshop' ? objectives.filter((objective) => objective.trim()) : [],
+          featuredArtists: eventType === 'concert' || eventType === 'custom' ? featuredArtists.trim() : '',
+          selectedTemplate
+        }
+      };
+      const savedEvent = eventId
+        ? await updateEvent(eventId, event)
+        : await createEvent(event);
+      setAutosaveTime(new Date(savedEvent.updatedAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+      }));
+      showToast(`"${savedEvent.title}" ${eventId ? 'updated' : 'created'} successfully.`);
+      if (!eventId) {
+        navigate(`/admin/events/${savedEvent.id}/edit`, { replace: true });
+      }
+    } catch (error) {
+      showToast(error.message || 'Unable to save this event.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+  if (eventId && (isLoadingEvent || eventLoadError)) {
+    return (
+      <main className="min-h-screen bg-background px-6 pt-32 text-center text-on-surface">
+        <p className="mb-4 text-on-surface-variant">
+          {isLoadingEvent ? 'Loading event...' : eventLoadError}
+        </p>
+        {!isLoadingEvent && (
+          <Link className="font-semibold text-primary hover:underline" to="/admin">
+            Return to event form
+          </Link>
+        )}
+      </main>
+    );
+  }
 
   return (
     <div className="bg-background text-on-background font-body min-h-screen relative selection:bg-primary-container selection:text-on-primary-container">
@@ -242,11 +413,19 @@ const AdminEvents = () => {
           </Link>
 
           <Link
-            to="/admin"
+            to="/admin/events"
             className="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-xl font-semibold transition-all duration-200 active:scale-95 shadow-sm"
           >
             <span className="material-symbols-outlined text-primary">event</span>
             <span className="font-body text-label-md">Events</span>
+          </Link>
+
+          <Link
+            to="/admin/create-event"
+            className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-xl transition-all duration-200 active:scale-95"
+          >
+            <span className="material-symbols-outlined">add_circle</span>
+            <span className="font-body text-label-md">Create Event</span>
           </Link>
 
           <a
@@ -309,7 +488,7 @@ const AdminEvents = () => {
             <span className="material-symbols-outlined text-2xl">menu</span>
           </button>
           <h2 className="font-display text-lg sm:text-headline-sm font-bold text-primary truncate">
-            Host New Event
+            {eventId ? 'Edit Event' : 'Host New Event'}
           </h2>
         </div>
 
@@ -359,10 +538,12 @@ const AdminEvents = () => {
       <main className="ml-0 md:ml-64 pt-24 pb-36 px-4 sm:px-8 md:px-12 max-w-6xl mx-auto">
         <div className="mb-12 text-center">
           <h1 className="font-display text-3xl sm:text-5xl font-bold text-on-surface mb-4">
-            Craft an Experience
+            {eventId ? 'Edit Event' : 'Craft an Experience'}
           </h1>
           <p className="text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-            Select the type of event to host, configure its schedule and participation details, and publish it to the Vidyalaya community.
+            {eventId
+              ? 'Update the event details and save your changes.'
+              : 'Select the type of event to host, configure its schedule and participation details, and create it for the Vidyalaya community.'}
           </p>
         </div>
 
@@ -381,7 +562,10 @@ const AdminEvents = () => {
                   <button
                     key={type.id}
                     type="button"
-                    onClick={() => setEventType(type.id)}
+                    onClick={() => {
+                      setEventType(type.id);
+                      setFieldErrors((current) => ({ ...current, customEventType: '' }));
+                    }}
                     className={`cursor-pointer p-5 rounded-xl text-left border-2 transition-all ${
                       isSelected
                         ? 'border-primary bg-primary-container/20 shadow-sm'
@@ -407,11 +591,17 @@ const AdminEvents = () => {
                 </label>
                 <input
                   value={customEventType}
-                  onChange={(e) => setCustomEventType(e.target.value)}
+                  onChange={(e) => {
+                    setCustomEventType(e.target.value);
+                    setFieldErrors((current) => ({ ...current, customEventType: '' }));
+                  }}
                   className="w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
                   placeholder="e.g., Summer Gurukulam Camp, Lecture-Demo"
                   type="text"
                 />
+                {fieldErrors.customEventType && (
+                  <p className="mt-1 text-sm text-error">{fieldErrors.customEventType}</p>
+                )}
               </div>
             )}
           </section>
@@ -430,11 +620,23 @@ const AdminEvents = () => {
                 </label>
                 <input
                   value={eventName}
-                  onChange={(e) => setEventName(e.target.value)}
-                  className="w-full bg-surface-container-low border border-transparent rounded-lg p-4 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none"
+                  onChange={(e) => {
+                    setEventName(e.target.value);
+                    setFieldErrors((current) => ({ ...current, eventName: '' }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.eventName)}
+                  aria-describedby={fieldErrors.eventName ? 'event-name-error' : undefined}
+                  className={`w-full bg-surface-container-low border rounded-lg p-4 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none ${
+                    fieldErrors.eventName ? 'border-error' : 'border-transparent'
+                  }`}
                   placeholder="e.g., Margazhi Mahotsav 2026"
                   type="text"
                 />
+                {fieldErrors.eventName && (
+                  <p id="event-name-error" className="mt-1 text-sm text-error">
+                    {fieldErrors.eventName}
+                  </p>
+                )}
               </div>
 
               <div className="col-span-2 md:col-span-1">
@@ -443,9 +645,13 @@ const AdminEvents = () => {
                 </label>
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    setFieldErrors((current) => ({ ...current, customCategory: '' }));
+                  }}
                   className="w-full bg-surface-container-low border border-transparent rounded-lg p-4 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none cursor-pointer"
                 >
+                  <option value="">Select a category</option>
                   <option>Singing (Vocal)</option>
                   <option>Instrumental (Veena, Violin, Flute)</option>
                   <option>Percussion (Mridangam, Ghatam)</option>
@@ -455,11 +661,17 @@ const AdminEvents = () => {
                 {category === 'Custom...' && (
                   <input
                     value={customCategory}
-                    onChange={(e) => setCustomCategory(e.target.value)}
+                    onChange={(e) => {
+                      setCustomCategory(e.target.value);
+                      setFieldErrors((current) => ({ ...current, customCategory: '' }));
+                    }}
                     className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
                     placeholder="Enter custom discipline or category"
                     type="text"
                   />
+                )}
+                {fieldErrors.customCategory && (
+                  <p className="mt-1 text-sm text-error">{fieldErrors.customCategory}</p>
                 )}
               </div>
 
@@ -599,6 +811,7 @@ const AdminEvents = () => {
                   onChange={(e) => setVenueType(e.target.value)}
                   className="w-full bg-surface-container-low border border-transparent rounded-lg p-4 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none cursor-pointer"
                 >
+                  <option value="">Select a mode</option>
                   <option>Online</option>
                   <option>Offline (On-premise)</option>
                   <option>Hybrid</option>
@@ -637,7 +850,10 @@ const AdminEvents = () => {
                 <div className="flex gap-3">
                   <button
                     type="button"
-                    onClick={() => setParticipationMode('Solo')}
+                    onClick={() => {
+                      setParticipationMode('Solo');
+                      setFieldErrors((current) => ({ ...current, customParticipationMode: '' }));
+                    }}
                     className={`flex-1 flex items-center justify-center p-4 rounded-lg cursor-pointer border-2 transition-all font-medium text-label-md ${
                       participationMode === 'Solo'
                         ? 'border-primary bg-primary-container/20 text-primary font-bold shadow-xs'
@@ -649,7 +865,10 @@ const AdminEvents = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setParticipationMode('Group')}
+                    onClick={() => {
+                      setParticipationMode('Group');
+                      setFieldErrors((current) => ({ ...current, customParticipationMode: '' }));
+                    }}
                     className={`flex-1 flex items-center justify-center p-4 rounded-lg cursor-pointer border-2 transition-all font-medium text-label-md ${
                       participationMode === 'Group'
                         ? 'border-primary bg-primary-container/20 text-primary font-bold shadow-xs'
@@ -673,13 +892,21 @@ const AdminEvents = () => {
                   </button>
                 </div>
                 {participationMode === 'Custom' && (
-                  <input
-                    value={customParticipationMode}
-                    onChange={(e) => setCustomParticipationMode(e.target.value)}
-                    className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
-                    placeholder="e.g., Duet, Trio, or Family Ensemble"
-                    type="text"
-                  />
+                  <>
+                    <input
+                      value={customParticipationMode}
+                      onChange={(e) => {
+                        setCustomParticipationMode(e.target.value);
+                        setFieldErrors((current) => ({ ...current, customParticipationMode: '' }));
+                      }}
+                      className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
+                      placeholder="e.g., Duet, Trio, or Family Ensemble"
+                      type="text"
+                    />
+                    {fieldErrors.customParticipationMode && (
+                      <p className="mt-1 text-sm text-error">{fieldErrors.customParticipationMode}</p>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -689,9 +916,13 @@ const AdminEvents = () => {
                 </label>
                 <select
                   value={ageGroup}
-                  onChange={(e) => setAgeGroup(e.target.value)}
+                  onChange={(e) => {
+                    setAgeGroup(e.target.value);
+                    setFieldErrors((current) => ({ ...current, customAgeGroup: '' }));
+                  }}
                   className="w-full bg-surface-container-low border border-transparent rounded-lg p-4 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none cursor-pointer"
                 >
+                  <option value="">Select an age group</option>
                   <option>All Ages</option>
                   <option>Under 10</option>
                   <option>10 - 15</option>
@@ -700,13 +931,21 @@ const AdminEvents = () => {
                   <option value="Custom...">Custom...</option>
                 </select>
                 {ageGroup === 'Custom...' && (
-                  <input
-                    value={customAgeGroup}
-                    onChange={(e) => setCustomAgeGroup(e.target.value)}
-                    className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
-                    placeholder="Enter custom age group (e.g., 18 - 25 Years)"
-                    type="text"
-                  />
+                  <>
+                    <input
+                      value={customAgeGroup}
+                      onChange={(e) => {
+                        setCustomAgeGroup(e.target.value);
+                        setFieldErrors((current) => ({ ...current, customAgeGroup: '' }));
+                      }}
+                      className="mt-3 w-full bg-surface-container-low border border-primary/30 rounded-lg p-3.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none"
+                      placeholder="Enter custom age group (e.g., 18 - 25 Years)"
+                      type="text"
+                    />
+                    {fieldErrors.customAgeGroup && (
+                      <p className="mt-1 text-sm text-error">{fieldErrors.customAgeGroup}</p>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -718,12 +957,19 @@ const AdminEvents = () => {
                   <span className="absolute left-4 top-4 font-semibold text-outline">₹</span>
                   <input
                     value={registrationFee}
-                    onChange={(e) => setRegistrationFee(e.target.value)}
+                    onChange={(e) => {
+                      setRegistrationFee(e.target.value);
+                      setFieldErrors((current) => ({ ...current, registrationFee: '' }));
+                    }}
                     className="w-full bg-surface-container-low border border-transparent rounded-lg p-4 pl-10 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none"
                     placeholder="500 (or leave blank for Free)"
                     type="number"
+                    min="0"
                   />
                 </div>
+                {fieldErrors.registrationFee && (
+                  <p className="mt-1 text-sm text-error">{fieldErrors.registrationFee}</p>
+                )}
               </div>
 
               <div>
@@ -732,11 +978,18 @@ const AdminEvents = () => {
                 </label>
                 <input
                   value={maxParticipants}
-                  onChange={(e) => setMaxParticipants(e.target.value)}
+                  onChange={(e) => {
+                    setMaxParticipants(e.target.value);
+                    setFieldErrors((current) => ({ ...current, maxParticipants: '' }));
+                  }}
                   className="w-full bg-surface-container-low border border-transparent rounded-lg p-4 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none"
                   placeholder="No limit"
                   type="number"
+                  min="0"
                 />
+                {fieldErrors.maxParticipants && (
+                  <p className="mt-1 text-sm text-error">{fieldErrors.maxParticipants}</p>
+                )}
               </div>
 
               {/* Type-Specific Fields */}
@@ -778,6 +1031,7 @@ const AdminEvents = () => {
                       onChange={(e) => setSkillLevel(e.target.value)}
                       className="w-full bg-surface-container-low border border-transparent rounded-lg p-4 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none cursor-pointer"
                     >
+                      <option value="">Select a skill level</option>
                       <option>Beginner</option>
                       <option>Intermediate</option>
                       <option>Advanced</option>
@@ -877,7 +1131,11 @@ const AdminEvents = () => {
               </span>
               <input
                 value={googleFormLink}
-                onChange={(e) => setGoogleFormLink(e.target.value)}
+                onChange={(e) => {
+                  setGoogleFormLink(e.target.value);
+                  setFieldErrors((current) => ({ ...current, googleFormLink: '' }));
+                }}
+                aria-invalid={Boolean(fieldErrors.googleFormLink)}
                 className="w-full bg-surface-container-low border border-transparent rounded-xl p-4 pl-12 pr-32 focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all outline-none text-on-surface"
                 placeholder="https://forms.gle/xyz123 or https://docs.google.com/forms/..."
                 type="url"
@@ -901,6 +1159,9 @@ const AdminEvents = () => {
                 </div>
               )}
             </div>
+            {fieldErrors.googleFormLink && (
+              <p className="mt-2 text-sm text-error">{fieldErrors.googleFormLink}</p>
+            )}
           </section>
 
           {/* Step 6: Display Template Selection */}
@@ -951,18 +1212,11 @@ const AdminEvents = () => {
       <footer className="fixed bottom-0 left-0 md:left-64 right-0 bg-white/90 backdrop-blur-md border-t border-outline-variant/30 h-20 flex items-center justify-between px-4 sm:px-8 md:px-12 z-40 shadow-lg">
         <div>
           <span className="text-label-sm text-outline uppercase tracking-widest font-semibold text-[11px] sm:text-xs">
-            Autosaved at {autosaveTime}
+            {autosaveTime ? `Last saved at ${autosaveTime}` : 'Changes not saved yet'}
           </span>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4 md:gap-6">
-          <button
-            type="button"
-            onClick={handleSaveDraft}
-            className="cursor-pointer px-4 sm:px-6 py-2 rounded-xl border border-primary text-primary font-semibold hover:bg-primary/5 transition-all text-sm active:scale-95"
-          >
-            Save as Draft
-          </button>
           <button
             type="button"
             onClick={() => setPreviewModalOpen(true)}
@@ -973,10 +1227,11 @@ const AdminEvents = () => {
           </button>
           <button
             type="button"
-            onClick={handlePublish}
-            className="cursor-pointer px-5 sm:px-8 py-2.5 sm:py-3 rounded-xl bg-primary text-on-primary font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all text-sm"
+            onClick={handleSaveEvent}
+            disabled={isSaving || isLoadingEvent}
+            className="cursor-pointer px-5 sm:px-8 py-2.5 sm:py-3 rounded-xl bg-primary text-on-primary font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Publish Event
+            {isSaving ? 'Saving...' : eventId ? 'Save Changes' : 'Create Event'}
           </button>
         </div>
       </footer>

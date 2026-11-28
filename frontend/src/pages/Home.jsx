@@ -1,8 +1,26 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { listEvents } from "../api/events";
 
 const Home = () => {
   const carouselRef = useRef(null);
+  const [homeEvents, setHomeEvents] = useState([]);
+  const [eventLoadError, setEventLoadError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    listEvents()
+      .then((events) => {
+        if (active) setHomeEvents(events.filter((event) => event.details?.homeOnly || String(event.id).startsWith("home-")));
+      })
+      .catch((error) => {
+        if (active) setEventLoadError(error.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     // Scroll animations disabled to prevent sections from disappearing
@@ -360,6 +378,7 @@ const Home = () => {
           id="competitions"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+            {eventLoadError && <p role="alert" className="md:col-span-2 text-sm text-red-700">{eventLoadError}</p>}
             <div className="bg-surface rounded-[48px] p-1 border border-surface-container-highest shadow-sm">
               <div className="relative h-64 rounded-[40px] overflow-hidden mb-8">
                 <img
@@ -369,39 +388,20 @@ const Home = () => {
                 />
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center p-8 text-center">
                   <h3 className="text-white font-headline-md font-bold text-3xl">
-                    Upcoming Competitions
+                    Competitions
                   </h3>
                 </div>
               </div>
-              <div className="px-8 pb-10 space-y-6">
-                <div className="flex items-center gap-4 p-4 rounded-3xl hover:bg-surface-container transition-colors group">
-                  <div className="bg-primary-container text-primary p-3 rounded-2xl font-bold text-center min-w-[60px]">
-                    <span className="block text-xl">15</span>
-                    <span className="text-xs uppercase">Oct</span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-on-background group-hover:text-primary transition-colors">
-                      Varnam Challenge 2024
-                    </h4>
-                    <p className="text-caption text-on-surface-variant">
-                      Showcase your mastery of complex Adi Tala Varnams.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 p-4 rounded-3xl hover:bg-surface-container transition-colors group">
-                  <div className="bg-primary-container text-primary p-3 rounded-2xl font-bold text-center min-w-[60px]">
-                    <span className="block text-xl">02</span>
-                    <span className="text-xs uppercase">Nov</span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-on-background group-hover:text-primary transition-colors">
-                      Junior Swara Kalpana
-                    </h4>
-                    <p className="text-caption text-on-surface-variant">
-                      Creativity competition for young aspirants (under 12).
-                    </p>
-                  </div>
-                </div>
+              <div className="px-8 pb-10 space-y-0">
+                {homeEvents.filter((event) => event.type === "competition").map((event) => (
+                  <Link key={event.id} to={`/competition-details/${event.id}`} className="flex items-center gap-4 p-4 rounded-3xl hover:bg-surface-container transition-colors group">
+                    {event.dates?.label && <span className="bg-primary-container text-primary p-3 rounded-2xl font-bold text-center min-w-[60px]">{event.dates.label}</span>}
+                    <span>
+                      <span className="font-bold text-on-background group-hover:text-primary transition-colors block">{event.title}</span>
+                      {event.description && <span className="text-caption text-on-surface-variant block">{event.description}</span>}
+                    </span>
+                  </Link>
+                ))}
               </div>
             </div>
             <div
@@ -420,35 +420,16 @@ const Home = () => {
                   </h3>
                 </div>
               </div>
-              <div className="px-8 pb-10 space-y-6">
-                <div className="flex items-center gap-4 p-4 rounded-3xl hover:bg-surface-container transition-colors group">
-                  <div className="bg-tertiary-container text-tertiary p-3 rounded-2xl font-bold text-center min-w-[60px]">
-                    <span className="block text-xl">20</span>
-                    <span className="text-xs uppercase">Oct</span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-on-background group-hover:text-tertiary transition-colors">
-                      The Art of Manodharma
-                    </h4>
-                    <p className="text-caption text-on-surface-variant">
-                      Improvisational techniques by Smt. Syamala Sajanani.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 p-4 rounded-3xl hover:bg-surface-container transition-colors group">
-                  <div className="bg-tertiary-container text-tertiary p-3 rounded-2xl font-bold text-center min-w-[60px]">
-                    <span className="block text-xl">12</span>
-                    <span className="text-xs uppercase">Nov</span>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-on-background group-hover:text-tertiary transition-colors">
-                      Laya &amp; Rhythm Patterns
-                    </h4>
-                    <p className="text-caption text-on-surface-variant">
-                      Understanding complex tala cycles for vocalists.
-                    </p>
-                  </div>
-                </div>
+              <div className="px-8 pb-10 space-y-0">
+                {homeEvents.filter((event) => event.type === "workshop").map((event) => (
+                  <Link key={event.id} to={`/workshop-details/${event.id}`} className="flex items-center gap-4 p-4 rounded-3xl hover:bg-surface-container transition-colors group">
+                    {event.dates?.label && <span className="bg-tertiary-container text-tertiary p-3 rounded-2xl font-bold text-center min-w-[60px]">{event.dates.label}</span>}
+                    <span>
+                      <span className="font-bold text-on-background group-hover:text-tertiary transition-colors block">{event.title}</span>
+                      {event.description && <span className="text-caption text-on-surface-variant block">{event.description}</span>}
+                    </span>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
@@ -525,7 +506,7 @@ const Home = () => {
               Start Your Musical Journey Today
             </h2>
             <p className="font-body-lg text-on-primary-container/80 max-w-2xl mx-auto relative z-10">
-              Enroll in our upcoming session and receive a personalized
+              Explore our sessions and receive a personalized
               curriculum designed by our master gurus.
             </p>
             <div className="flex flex-col md:flex-row gap-4 justify-center items-center relative z-10">
